@@ -1,7 +1,7 @@
 #!/bin/zsh
 # One command to run the demo console. No VS Code needed.
 #
-#   ./demo.sh            # console + both targets, opens the browser (targets need ANTHROPIC_API_KEY for live use)
+#   ./demo.sh            # console + all four targets, opens http://127.0.0.1:8888 (live use spends API credit)
 #   ./demo.sh --replay   # console only: Replay a recorded run, zero API credit, no targets started
 #   ./demo.sh --level 2  # start the targets at defence level 2 (default 0)
 #

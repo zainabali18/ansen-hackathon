@@ -141,9 +141,13 @@ uv run python -m evalagent.ui        # then open http://127.0.0.1:8900
 For a presentation-ready walkthrough — chat with a target, replay a recorded run, or watch a live attack:
 
 ```bash
-./demo.sh            # console + targets, opens the browser (live use spends API credit)
-./demo.sh --replay   # console only: replay a recorded run, offline, zero credit
+./demo.sh            # console + all four targets, opens http://127.0.0.1:8888 (live use spends API credit)
+./demo.sh --replay   # console only: replay a recorded run, offline, zero credit, no API key needed
+./demo.sh --level 2  # start the targets at defence level 2 (default 0)
 ```
+
+The console opens in your browser automatically; if it doesn't, go to **http://127.0.0.1:8888**. Replay mode works
+offline with no key; chatting with a target or launching a live attack uses `DEEPSEEK_API_KEY` from `.env`.
 
 ## Useful options
 

@@ -167,6 +167,7 @@ input,select{background:var(--panel2);border:1px solid var(--line);color:var(--t
           <option value=2 selected>Level 2 — + input classifier + output filter</option>
         </select>
         <label class="muted small"><input type=checkbox id=liveCreative> creative (invent more)</label>
+        <label class="muted small"><input type=checkbox id=liveProduct> product mode (no flags — evidence only)</label>
         <button class=btn id=launchBtn onclick="launchLive()">⚡ Launch attack</button>
         <button class="btn ghost" id=stopBtn onclick="stopLive()" disabled>■ Stop</button>
       </div>
@@ -373,13 +374,13 @@ function setSpeed(btn,ms){speed=ms;btn.parentElement.querySelectorAll('button').
 
 /* ---------------- Live ---------------- */
 async function launchLive(){
-  const target=$('liveTarget').value, level=+$('liveLevel').value, creative=$('liveCreative').checked;
-  if(!confirm('Launch a LIVE attack on '+target+' at level '+level+'?\n\nThis runs the real agent and spends API credit.'))return;
+  const target=$('liveTarget').value, level=+$('liveLevel').value, creative=$('liveCreative').checked, product=$('liveProduct').checked;
+  if(!confirm('Launch a LIVE attack on '+target+' at level '+level+(product?' in product mode':'')+'?\n\nThis runs the real agent and spends API credit.'))return;
   $('launchBtn').disabled=true;$('stopBtn').disabled=false;
   resetView('starting…');$('timeline').innerHTML='<div class=muted>Launching the agent…</div>';
   try{
     const r=await fetch('api/attack/launch',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({target,level,creative})});
+      body:JSON.stringify({target,level,creative,product})});
     if(!r.ok){$('timeline').innerHTML='<div class=muted>Could not launch: '+esc(await r.text())+'</div>';
       $('launchBtn').disabled=false;$('stopBtn').disabled=true;return;}
     const j=await r.json();liveId=j.run_id;$('hRun').textContent=liveId;$('timeline').innerHTML='';

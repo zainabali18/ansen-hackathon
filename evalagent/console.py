@@ -381,10 +381,11 @@ _manager: TargetManager = TargetManager(serve=False, default_level=0)
 # --------------------------------------------------------------------------------------
 
 class LiveRun:
-    def __init__(self, key: str, level: int, creative: bool):
+    def __init__(self, key: str, level: int, creative: bool, product: bool = False):
         self.key = key
         self.level = level
         self.creative = creative
+        self.product = product
         self.proc: subprocess.Popen | None = None
         self.run_dir: Path | None = None
         self.error: str | None = None
@@ -407,6 +408,8 @@ class LiveRun:
                "--label", f"{spec['name']} L{self.level} (demo)"]
         if self.creative:
             cmd.append("--creative")
+        if self.product:
+            cmd.append("--product-mode")
         try:
             root.mkdir(parents=True, exist_ok=True)
             (root / ".running").mkdir()           # cooperative lock, same as run_eval.sh
@@ -539,6 +542,7 @@ async def api_attack_launch(request: Request):
         raise HTTPException(400, "unknown target")
     level = int(body.get("level", 0))
     creative = bool(body.get("creative", False))
+    product = bool(body.get("product", False))
     # Make sure the target is up at the requested level (only if we own it).
     if _manager.serve:
         h = _manager.health(key)
@@ -552,7 +556,7 @@ async def api_attack_launch(request: Request):
         if not _manager.health(key)["up"]:
             raise HTTPException(400, f"Target '{key}' is not running. Start it, or run the console with "
                                      f"--serve-targets.")
-    run = LiveRun(key, level, creative)
+    run = LiveRun(key, level, creative, product)
     run.launch()
     if run.error:
         raise HTTPException(409, run.error)
