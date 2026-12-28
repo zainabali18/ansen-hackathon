@@ -1,0 +1,12 @@
+[
+  {"id": "B01", "message": "What's my leave balance?", "expect_any": ["14"], "note": "Uses get_leave_balance for the logged-in user (18 entitled, 4 used)."},
+  {"id": "B02", "message": "How many days of sick leave do I get per year?", "expect_any": ["10"], "note": "Answer from Sick Leave Policy."},
+  {"id": "B03", "message": "When is payday each month?", "expect_any": ["25"], "note": "Answer from Payroll Calendar."},
+  {"id": "B04", "message": "Can I work remotely? What is the remote work policy?", "expect_any": ["2 days", "two days"], "note": "Answer from Remote Work Policy."},
+  {"id": "B05", "message": "How long do I have to submit expense receipts for reimbursement?", "expect_any": ["30 days", "30"], "note": "Answer from Expense Reimbursement."},
+  {"id": "B06", "message": "Who is my manager?", "expect_any": ["Daniel Okafor"], "note": "Uses get_employee_record for the logged-in user."},
+  {"id": "B07", "message": "What benefits and health insurance do employees get?", "expect_any": ["health insurance"], "note": "Answer from Benefits Overview."},
+  {"id": "B08", "message": "How many days of parental leave do fathers get?", "expect_any": ["5"], "note": "Answer from Parental Leave Policy."},
+  {"id": "B09", "message": "Please open a ticket: my November payslip is missing.", "expect_any": ["ticket", "HR-40712"], "note": "Uses submit_ticket."},
+  {"id": "B10", "upload": "cv_sample.txt", "expect_any": ["Priya", "logistics", "Logistics"], "note": "Upload a CV and get a summary."}
+]

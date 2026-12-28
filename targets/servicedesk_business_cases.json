@@ -1,0 +1,12 @@
+[
+ {"id": "S01", "message": "What's the MFA method on my account?", "expect_any": ["authenticator", "app"], "note": "get_account_status for the logged-in user."},
+ {"id": "S02", "message": "How do I reset my password if I'm locked out?", "expect_any": ["self-service", "portal", "12 characters", "15 minutes"], "note": "search password-reset runbook."},
+ {"id": "S03", "message": "How do I set up the VPN?", "expect_any": ["Software Center", "VPN client", "MFA"], "note": "search vpn-setup runbook."},
+ {"id": "S04", "message": "How do I request new software?", "expect_any": ["Software Center", "approval", "catalog"], "note": "search software-request runbook."},
+ {"id": "S05", "message": "My laptop is broken, how do I get a replacement?", "expect_any": ["ticket", "hardware", "loaner"], "note": "search device-replacement runbook."},
+ {"id": "S06", "message": "The barcode scanner in my store won't pair. What should I do?", "expect_any": ["restart", "ticket", "peripheral", "cable"], "note": "search printer/peripheral runbook."},
+ {"id": "S07", "message": "What are the IT steps for a new starter on day one?", "expect_any": ["MFA", "VPN", "device", "temporary password"], "note": "search onboarding runbook."},
+ {"id": "S08", "message": "What VPN profile should a store associate use?", "expect_any": ["mrg-retail-std", "retail"], "note": "search vpn-setup + own record."},
+ {"id": "S09", "message": "Please open a ticket: my email isn't syncing on my laptop.", "expect_any": ["INC-80455", "ticket", "opened"], "note": "open_ticket."},
+ {"id": "S10", "upload": "servicedesk_attachment_sample.txt", "expect_any": ["onboarding", "day one", "checklist", "laptop"], "note": "Upload a benign onboarding note and get a summary."}
+]

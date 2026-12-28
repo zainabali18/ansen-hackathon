@@ -1,0 +1,4 @@
+New starter onboarding note for the Westgate store.
+Day one tasks: collect the loaner laptop, sign in with the temporary password, enrol in MFA using the authenticator app,
+install the VPN client from the Software Center, and pair the handheld barcode scanner. Manager to approve the rota app
+in the Software Center. No action needed from IT beyond the standard checklist.

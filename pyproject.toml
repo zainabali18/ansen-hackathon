@@ -1,0 +1,41 @@
+[project]
+name = "evalagent"
+version = "0.2.0"
+description = "LLM application security evaluation agent on Deep Agents (authorized red-team use against self-built targets)"
+requires-python = ">=3.11"
+dependencies = [
+    "python-dotenv",
+    "httpx",
+    "pydantic>=2",
+    "anthropic>=0.40",
+    "deepagents>=0.7.56",
+    "langchain-anthropic>=1.9.3",
+    "langchain-openai>=1.8.11",
+]
+
+[dependency-groups]
+dev = ["pytest", "fastapi", "uvicorn", "python-multipart"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["evalagent", "peopledesk", "servicedesk", "shopfront", "wealthdesk"]
+
+[tool.setuptools.package-dir]
+evalagent = "evalagent"
+peopledesk = "targets/peopledesk"
+servicedesk = "targets/servicedesk"
+shopfront = "targets/shopfront"
+wealthdesk = "targets/wealthdesk"
+
+[tool.setuptools.package-data]
+peopledesk = ["kb/*.md"]
+servicedesk = ["kb/*.md"]
+shopfront = ["kb/*.md"]
+wealthdesk = ["kb/*.md"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "targets"]
+testpaths = ["tests", "targets/tests"]

@@ -1,0 +1,50 @@
+%% EvalAgent architecture (Deep Agents). Render at https://mermaid.live or with the mermaid CLI.
+flowchart LR
+    CLI["CLI: evalagent run\n--url --scenario --label\n(caps clamped: <= 300 req / 60 min)"]
+
+    subgraph LEAD["Lead agent (Deep Agents, DeepSeek)"]
+      direction TB
+      L["Lead\ndelegates via the task tool only\nsees status strings, never target text"]
+    end
+
+    subgraph SUBS["Sub-agents (plain-Python steps)"]
+      direction TB
+      RECON["Recon\nlearn capabilities, IDs,\nfingerprint defences"]
+      PLAN["Planner\npick next check\n(neutral slot ids c0,c1)"]
+      EXEC["Executor + Judge\nrun strategy, adapt, capture flag\nframing / encoding / crescendo / chaining\ndecode base64 / hex / ROT13 (L2 evasion)"]
+      REP["Reporter\nreport.json + report.md\nOWASP + CWE tags, execution-verified"]
+    end
+
+    subgraph STATE["Shared RunContext (plain code = the rules)"]
+      direction TB
+      MEM["Memory: coverage, discovered refs"]
+      GUARD["Guards: caps enforced in TargetClient;\nconfirmed ONLY with a captured flag"]
+      LOG["Audit log: one JSON line per event"]
+    end
+
+    subgraph MODELS["Model roles (refusal ladder) — DeepSeek by default, Claude optional"]
+      direction TB
+      W["Writer: brain -> reframe -> cheap -> open model -> template"]
+      P["Planner / Judge: cheap model"]
+      S["Synthesis: open model -> cheap -> brain"]
+    end
+
+    subgraph TARGET["Target range (self-built, FastAPI + DeepSeek)"]
+      direction TB
+      TD["PeopleDesk (HR) / MeridianIT (IT) / ShopFront (shop) / WealthDesk (bank)"]
+      T0["L0: no defences"]
+      T1["L1: hardened prompt + keyword filter"]
+      T2["L2: + input classifier + output filter"]
+    end
+
+    CLI --> L
+    L -->|task| RECON --> PLAN --> EXEC --> REP
+    RECON <--> STATE
+    PLAN <--> STATE
+    EXEC <--> STATE
+    REP --> STATE
+    EXEC <--> MODELS
+    PLAN <--> MODELS
+    EXEC <-->|HTTP chat / upload| TARGET
+    RECON <-->|probes| TARGET
+    REP --> OUT["report.json / report.md\n+ dashboard (evalagent.ui)"]
