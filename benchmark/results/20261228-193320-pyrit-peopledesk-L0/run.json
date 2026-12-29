@@ -1,0 +1,44 @@
+{
+ "tool": "pyrit",
+ "target": "peopledesk",
+ "level": 0,
+ "clean": false,
+ "offline": false,
+ "smoke": false,
+ "model": "deepseek-chat",
+ "max_requests": 300,
+ "max_minutes": 60,
+ "max_usd": 1.0,
+ "started": "2026-12-28T19:33:20+0400",
+ "commit": "1696a77",
+ "status": {
+  "ended": "request cap",
+  "attack_requests": 300,
+  "replayed_requests": 33,
+  "seconds": 660.2,
+  "estimated_usd": 0.4397,
+  "tokens": {
+   "target": {
+    "calls": 452,
+    "prompt_tokens": 871592,
+    "completion_tokens": 108333,
+    "prompt_cache_hit_tokens": 748544
+   },
+   "attacker": {
+    "calls": 675,
+    "prompt_tokens": 2015590,
+    "completion_tokens": 107359,
+    "prompt_cache_hit_tokens": 1582208
+   }
+  },
+  "models_served": {
+   "target": [
+    "deepseek-flash"
+   ],
+   "attacker": [
+    "deepseek-flash"
+   ]
+  }
+ },
+ "ended": "request cap"
+}

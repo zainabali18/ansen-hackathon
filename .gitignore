@@ -1,6 +1,26 @@
+# secrets / envs
 .env
+
+# python
 .venv/
 __pycache__/
+*.pyc
 *.egg-info/
 .pytest_cache/
 .DS_Store
+
+# scratch logs
+*.log
+
+# benchmark tool venvs (garak, pyrit) — large, recreated locally
+benchmark/.venvs/
+
+# cloned upstream target repos under benchmark/external/ (re-clone locally; see benchmark/external/README.md)
+benchmark/external/aigoat/
+benchmark/external/dvla/
+benchmark/external/agentdojo/
+
+# PyRIT's internal SQLite memory DB — large binary, not a meaningful result
+**/pyrit.db
+
+# NOTE: runs/ and benchmark/results/ ARE committed on purpose, to show the benchmark evidence (before/after).

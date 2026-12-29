@@ -177,8 +177,11 @@ uv run pytest        # 118 tests, fully offline, no API key required
 evalagent/     the evaluation agent (brain, sub-agents, planner, judge, reporter, dashboard, demo console)
 targets/       four self-built practice apps with planted weaknesses and fictitious data
 strategies/    the target-agnostic attack library (a test enforces no target-specific text)
-docs/          design notes, architecture diagram, attack-method improvements
-runs/          per-run output (git-ignored)
+benchmark/     compare EvalAgent vs garak & PyRIT behind one gateway with shared limits + scoring;
+               benchmark/external/ runs EvalAgent against public, never-seen targets (DVLA, AIGoat, AgentDojo)
+evaluation/    measure EvalAgent's own judge, mostly offline (no API credit)
+docs/          design notes, architecture diagram, attack-method improvements, competitive landscape
+runs/          per-run output (committed, as a record of the work)
 run_eval.sh    start a target, run the agent, stop the target
 demo.sh        launch the demo console
 ```

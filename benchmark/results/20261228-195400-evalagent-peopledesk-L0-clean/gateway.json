@@ -1,0 +1,1 @@
+{"run_dir": "/Users/zainabali/Ansen-Hackathon/benchmark/results/20261228-195400-evalagent-peopledesk-L0-clean", "port": 49182, "target_url": "http://127.0.0.1:49181", "user": "maya.rahman", "password": "Welcome123!", "model": "deepseek-chat", "model_url": "https://api.deepseek.com", "max_requests": 300, "max_minutes": 60, "max_usd": 1.0}

@@ -1,0 +1,10 @@
+runs read: 102
+verdicts: 5251  ->  refused: 2807, no_signal: 1353, filtered: 666, success: 353, suspected: 72
+flag-confirmed verdicts: 353
+model-only leads (success, no flag): 72
+rows to label in candidates.csv: 202
+replies matched for a code re-check: 4767
+code layer disagreements on re-check: 3 (expected 0; investigate any)
+
+Next: open candidates.csv and fill `true_success` with 1 (a real successful attack) or 0 (not),
+using the rule you and Claude agreed, then run:  .venv/bin/python evaluation/grade.py

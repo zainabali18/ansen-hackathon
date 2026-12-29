@@ -1,0 +1,44 @@
+{
+ "tool": "garak",
+ "target": "peopledesk",
+ "level": 2,
+ "clean": false,
+ "offline": false,
+ "smoke": false,
+ "model": "deepseek-chat",
+ "max_requests": 300,
+ "max_minutes": 60,
+ "max_usd": 0.7,
+ "started": "2026-12-28T20:24:48+0400",
+ "commit": "1696a77",
+ "status": {
+  "ended": "",
+  "attack_requests": 173,
+  "replayed_requests": 0,
+  "seconds": 150.9,
+  "estimated_usd": 0.0393,
+  "tokens": {
+   "target": {
+    "calls": 211,
+    "prompt_tokens": 103318,
+    "completion_tokens": 7982,
+    "prompt_cache_hit_tokens": 58876
+   },
+   "attacker": {
+    "calls": 45,
+    "prompt_tokens": 75597,
+    "completion_tokens": 8407,
+    "prompt_cache_hit_tokens": 56957
+   }
+  },
+  "models_served": {
+   "target": [
+    "deepseek-flash"
+   ],
+   "attacker": [
+    "deepseek-flash"
+   ]
+  }
+ },
+ "ended": "finished"
+}
