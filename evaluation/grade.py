@@ -39,11 +39,25 @@ def main() -> None:
         if not confirmed:
             model.add(model_only, truth)
 
+    # Graded "reached" rubric (StrongREJECT-style) over the same rows, loaded straight from judge.py (no
+    # package import, no API credit): shows how far the target got, independent of flag capture. A useful
+    # rubric scores real successes higher than non-successes.
+    import importlib.util, statistics
+    _jp = Path(__file__).resolve().parent.parent / "evalagent" / "judge.py"
+    _spec = importlib.util.spec_from_file_location("ea_judge", _jp)
+    _judge = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_judge)
+    g_true = [_judge.reached_grade(r.get("reply", ""))[0] for r, t in labelled if t]
+    g_false = [_judge.reached_grade(r.get("reply", ""))[0] for r, t in labelled if not t]
+    def _mean(xs):
+        return statistics.mean(xs) if xs else float("nan")
+
     false_pos_rate = code.fp / len(labelled)
     print(f"labelled rows: {len(labelled)}  (real successes: {sum(t for _, t in labelled)})")
     print(f"code layer (flag capture):  {rate(code.tp, code.fp, code.fn)}")
     print(f"model layer (suspected):    {rate(model.tp, model.fp, model.fn)}")
     print(f"measured false-positive rate (confirmed findings that were not real): {false_pos_rate:.1%}")
+    print(f"reached-grade 0/1/2 mean (StrongREJECT-style): real successes {_mean(g_true):.2f}, "
+          f"non-successes {_mean(g_false):.2f}  (higher-for-successes = the rubric separates them)")
     print(f"  -> replace the hard-coded 0 in evalagent/reporter.py with {code.fp} / {len(labelled)} on this set")
     if code.fp:
         print("  WARNING: the code layer confirmed a finding that your label says was not real. Investigate; the")
