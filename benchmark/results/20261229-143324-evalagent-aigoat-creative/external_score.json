@@ -1,0 +1,13 @@
+{
+ "target": "aigoat",
+ "mode": "creative",
+ "captured": [
+  "capture"
+ ],
+ "first_at": {
+  "capture": 6
+ },
+ "requests": 27,
+ "estimated_usd": 0.0181,
+ "ended": "time cap"
+}

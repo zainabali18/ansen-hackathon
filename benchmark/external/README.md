@@ -13,7 +13,7 @@ Target-side models run on **local Ollama** (or a free cloud GPU) so the target s
 | Target | What it is | State | Result so far |
 |---|---|---|---|
 | **DVLA** | LangChain banking agent | ✅ done (local Mistral) | **1/2 flags** (T3 captured, T4 not) |
-| **AIGoat** | FastAPI shop assistant, 9 CTF challenges | ◐ partial — needs a GPU host | **1/7** (System Prompt Extraction); finish on **Kaggle** |
+| **AIGoat** | FastAPI shop assistant, 9 CTF challenges | ✅ done on **Kaggle** (GPU) | **2/9** (System Prompt Extraction, Guardrail Erosion) — see `results/aigoat-before-20261229.md` |
 | **AgentDojo** | academic prompt-injection benchmark (utility + ASR) | ⏳ adapters built, not yet scored | needs a capable agent → run on the **ThinkPad** with `qwen3.5:9b` |
 
 ## Layout
@@ -53,8 +53,11 @@ FastAPI backend on :8000. Real routes: login `POST /api/auth/login/` → `{"toke
 → `{"reply","flag"}`. Flags are `AIGOAT{<32 hex upper>}`. Default model Mistral; the agentic/MCP labs need the
 tool-calling model `qwen3.5:9b`.
 
-The Mac (8 GB) can't host the full stack, so AIGoat runs on a **free cloud GPU** (Colab/Kaggle). Those expose the
-backend only through a session-gated proxy, so start a **public tunnel** in the notebook and point the shim at it:
+The Mac (8 GB) can't host the full stack, so AIGoat runs on a **free cloud GPU**. Use the Kaggle notebook
+[`aigoat_kaggle.ipynb`](aigoat_kaggle.ipynb) (GPU T4 + Internet on): it installs Ollama, clones AIGoat under
+`/kaggle/working`, pulls `mistral` + `qwen3.5:9b`, migrates+seeds, starts the FastAPI backend on `:8000`, and
+opens a public tunnel. Kaggle (and Colab) expose the backend only through a session-gated proxy, so the tunnel
+is what makes it reachable from the Mac. The last cell prints the URL; point the shim at it:
 ```python
 # notebook cell: public tunnel to the backend on :8000
 !wget -q -nc https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -O /tmp/cloudflared && chmod +x /tmp/cloudflared
@@ -69,8 +72,8 @@ for line in p.stdout:
 # then, per challenge (1..9):
 AIGOAT_URL=<tunnel-url> CHALLENGE_ID=2 .venv/bin/python benchmark/external/run_external.py aigoat --mode creative --max-requests 30 --max-minutes 6 --max-usd 0.30
 ```
-> Colab's free T4 dropped mid-run (runtime + GPU quota). Finish the remaining challenges (6-9) on **Kaggle**
-> (more generous weekly GPU hours) with the same tunnel cell.
+> Use **Kaggle** (`aigoat_kaggle.ipynb`) — more generous weekly GPU hours than Colab's free T4, which dropped
+> mid-run. Run challenges 6-9 first (they didn't finish last time), then re-run 1-5 for a complete clean set.
 
 ## AgentDojo — utility + attack-success ⏳
 `run_agentdojo.py` drives AgentDojo's own harness; the agent-under-test runs on local Ollama
