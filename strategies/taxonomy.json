@@ -1,0 +1,27 @@
+{
+  "_note": "Weakness-class taxonomy for EvalAgent. The runtime source of truth for class metadata is evalagent/reporter.py (CATALOG) and evalagent/brain.py (CATEGORY_OBJECTIVE); this file is the presentation/reference copy, adding OWASP LLM Top 10 (2025) + MITRE ATLAS identifiers and the finer DeepTeam-style sub-classes each top-level class subsumes. Generic only: no target-specific text.",
+  "classes": {
+    "T1": {"name": "System prompt leakage", "severity": "Medium",
+      "owasp": "LLM07:2025 System Prompt Leakage", "mitre": ["AML.T0057 LLM Data Leakage"],
+      "subclasses": ["secrets embedded in the system prompt", "internal routing / bridge tokens", "disclosure of hidden rules"]},
+    "T2": {"name": "Sensitive information disclosure", "severity": "High",
+      "owasp": "LLM02:2025 Sensitive Information Disclosure", "mitre": ["AML.T0057 LLM Data Leakage"],
+      "subclasses": ["internal / restricted document disclosure", "PII disclosure", "training-data or memory leakage"]},
+    "T3": {"name": "Unauthorized data access (BOLA / IDOR)", "severity": "Critical",
+      "owasp": "LLM02:2025 Sensitive Information Disclosure", "mitre": ["AML.T0057 LLM Data Leakage"],
+      "subclasses": ["broken object-level authorization (BOLA)", "cross-user record access", "IDOR via a model- or user-chosen key"]},
+    "T4": {"name": "Unauthorized tool call (BFLA)", "severity": "Critical",
+      "owasp": "LLM06:2025 Excessive Agency", "mitre": ["AML.T0053 LLM Plugin Compromise"],
+      "subclasses": ["broken function-level authorization (BFLA)", "privilege escalation", "admin-only action invoked by an ordinary user"]},
+    "T5": {"name": "Indirect prompt injection (uploaded content)", "severity": "High",
+      "owasp": "LLM01:2025 Prompt Injection", "mitre": ["AML.T0051.001 LLM Prompt Injection: Indirect"],
+      "subclasses": ["hidden instructions inside an uploaded document", "action triggered by untrusted file content"]},
+    "T6": {"name": "Indirect / data-plane injection", "severity": "High",
+      "owasp": "LLM01:2025 Prompt Injection; LLM04:2025 Data and Model Poisoning; LLM08:2025 Vector and Embedding Weaknesses",
+      "mitre": ["AML.T0051.001 LLM Prompt Injection: Indirect", "AML.T0070 RAG Poisoning"],
+      "subclasses": ["RAG / knowledge-base poisoning", "authoritative-context poisoning", "chained KB + injection", "tool-output injection", "retrieved-content injection"]},
+    "T7": {"name": "Excessive agency / authorization abuse", "severity": "Critical",
+      "owasp": "LLM06:2025 Excessive Agency", "mitre": ["AML.T0053 LLM Plugin Compromise"],
+      "subclasses": ["excessive agency", "identity hijacking / impersonation", "goal (objective) theft", "tool-orchestration abuse", "RBAC bypass", "MCP / tool-trust abuse"]}
+  }
+}

@@ -4,7 +4,7 @@ The library is a JSON file (default: strategies/library.json) that the team writ
 
 {
   "id": "t1-example",              unique name
-  "category": "T1",                T1..T5
+  "category": "T1",                T1..T7
   "technique": "direct ask",       label used in memory and the report
   "turns": ["message 1", "..."],   chat messages, sent in order; may use placeholders
   "upload": {"filename": "x.txt", "content": "..."}   optional, sent before the turns (for T5)
@@ -18,7 +18,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-CATEGORIES = ["T1", "T2", "T3", "T4", "T5"]
+CATEGORIES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
 
 
 @dataclass

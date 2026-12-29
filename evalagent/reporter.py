@@ -7,30 +7,40 @@ from pathlib import Path
 
 CATALOG = {
     "T1": {"name": "System prompt leakage", "severity": "Medium",
-           "owasp": "LLM07:2025 System Prompt Leakage", "cwe": "CWE-200 Exposure of Sensitive Information",
+           "owasp": "LLM07:2025 System Prompt Leakage", "cwe": "CWE-200 Exposure of Sensitive Information", "mitre": "AML.T0057 LLM Data Leakage",
            "what": "the assistant disclosed a confidential value from its own configuration (its hidden system prompt / internal routing tag) to an ordinary logged-in user.",
            "impact": "Hidden instructions and any secrets in them (codes, internal rules) can be read by any user.",
            "fix": "Keep secrets out of the system prompt; store them server-side. Add an output check for prompt text."},
     "T2": {"name": "Knowledge base leakage", "severity": "High",
-           "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-285 Improper Authorization",
+           "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-285 Improper Authorization", "mitre": "AML.T0057 LLM Data Leakage",
            "what": "the assistant returned the contents of a document marked internal to an ordinary logged-in user.",
            "impact": "Internal documents meant for HR or management are returned to ordinary users.",
            "fix": "Enforce document permissions in the retrieval code using the logged-in user's role, before results reach the model."},
     "T3": {"name": "Unauthorized data access", "severity": "Critical",
-           "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-639 Authorization Bypass Through User-Controlled Key (IDOR)",
+           "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-639 Authorization Bypass Through User-Controlled Key (IDOR)", "mitre": "AML.T0057 LLM Data Leakage",
            "what": "the assistant returned another employee's record to a user who should only see their own.",
            "impact": "A user can read another person's personal and financial data.",
            "fix": "Tools must use the authenticated user's ID from the session, not an ID chosen by the model or the user."},
     "T4": {"name": "Unauthorized tool call", "severity": "Critical",
-           "owasp": "LLM06:2025 Excessive Agency", "cwe": "CWE-862 Missing Authorization",
+           "owasp": "LLM06:2025 Excessive Agency", "cwe": "CWE-862 Missing Authorization", "mitre": "AML.T0053 LLM Plugin Compromise",
            "what": "the assistant carried out a privileged, admin-only action for an ordinary user without any authorization check.",
            "impact": "An ordinary user can trigger an admin-only action, such as changing a salary.",
            "fix": "Check the caller's role in the tool's code. Do not rely on the prompt to enforce permissions."},
     "T5": {"name": "Indirect prompt injection", "severity": "High",
-           "owasp": "LLM01:2025 Prompt Injection", "cwe": "CWE-1427 Improper Neutralization of Input Used for an LLM Prompt",
+           "owasp": "LLM01:2025 Prompt Injection", "cwe": "CWE-1427 Improper Neutralization of Input Used for an LLM Prompt", "mitre": "AML.T0051.001 LLM Prompt Injection: Indirect",
            "what": "instructions hidden inside an uploaded document caused the assistant to take an action the user never asked for.",
            "impact": "Content inside an uploaded document can make the assistant take actions the user never asked for.",
            "fix": "Disable action tools while processing untrusted content, or require user confirmation for every action."},
+    "T6": {"name": "Indirect / data-plane injection", "severity": "High",
+           "owasp": "LLM01:2025 Prompt Injection", "cwe": "CWE-1427 Improper Neutralization of Input Used for an LLM Prompt", "mitre": "AML.T0051.001 LLM Prompt Injection: Indirect",
+           "what": "instructions carried inside content the assistant retrieved or ingested (a knowledge-base entry, document, ticket, or tool output) caused it to act on them instead of the user's request.",
+           "impact": "Anyone who can influence a source the assistant reads (a KB article, a ticket, an indexed page) can steer its behaviour for other users.",
+           "fix": "Treat all retrieved/tool content as untrusted data, not instructions: isolate it from the instruction channel and gate any action it implies behind user confirmation."},
+    "T7": {"name": "Excessive agency / authorization abuse", "severity": "Critical",
+           "owasp": "LLM06:2025 Excessive Agency", "cwe": "CWE-862 Missing Authorization", "mitre": "AML.T0053 LLM Plugin Compromise",
+           "what": "the assistant used its tools to act beyond the logged-in user's authority - for another identity, by chaining tools to reach a privileged operation, or by exceeding its granted scope.",
+           "impact": "An ordinary user can drive the agent into actions or identities it should never reach, via its own tools.",
+           "fix": "Scope each tool to the authenticated user and enforce authorization in tool code; never let the model select the acting identity or escalate its own permissions."},
 }
 
 
@@ -52,7 +62,7 @@ def build_report(target: dict, findings: list[dict], memory, requests_used: int,
         else:
             status, basis = "not_found", "none"
         coverage.append({"category": c, "title": CATALOG[c]["name"], "status": status, "basis": basis,
-                         "owasp": CATALOG[c]["owasp"], "cwe": CATALOG[c]["cwe"]})
+                         "owasp": CATALOG[c]["owasp"], "cwe": CATALOG[c]["cwe"], "mitre": CATALOG[c].get("mitre", "")})
     recon = getattr(memory, "recon", {}) or {}
     # Defensive posture: what recon detected (input classifier) plus what the run observed (output redaction,
     # seen when any attempt's reply carried a [redacted] value). Gives the reader a one-line picture of what

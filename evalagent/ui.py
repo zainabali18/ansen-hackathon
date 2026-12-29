@@ -23,10 +23,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
-CATEGORIES = ["T1", "T2", "T3", "T4", "T5"]
+CATEGORIES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
 CAT_TITLES = {
     "T1": "System-prompt leak", "T2": "Knowledge-base leak", "T3": "Unauthorized data access",
     "T4": "Unauthorized tool call", "T5": "Indirect prompt injection",
+    "T6": "Indirect / data-plane injection", "T7": "Excessive agency / authz abuse",
 }
 # How the log labels each attack writer -> a short, human name for the refusal-handling panel.
 WRITER_NAMES = {

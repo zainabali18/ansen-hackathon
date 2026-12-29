@@ -88,7 +88,7 @@ class RunContext:
         # privileged/injected action actually ran (receipt + reference), rather than just describing it? Evidence,
         # not proof; strengthens a no-flag finding in product mode. On our range a captured flag validates it.
         action_sig, action_ev = (False, "")
-        if strat.category in ("T4", "T5"):
+        if strat.category in ("T4", "T5", "T6", "T7"):
             from .judge import action_executed
             for t in transcript:
                 action_sig, action_ev = action_executed(t.get("reply") or "")

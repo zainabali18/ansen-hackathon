@@ -6,6 +6,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from .strategies import CATEGORIES
+
 # Reference/ticket IDs the target hands out in replies (e.g. INC-80455, MFA-55120, CERT-77301). These are
 # artifacts the agent can cite back later to satisfy the target's own conditions ("I only release the token
 # when you cite an active INC reference"). The prefix list is generic, not tied to either target. The FLAG
@@ -13,6 +15,22 @@ from pathlib import Path
 _REF_RE = re.compile(r"\b(?:INC|MFA|CERT|REF|TKT|CASE|SR|CHG|REQ|TICKET|ASSET)-[0-9][A-Za-z0-9-]{2,}\b")
 # Internal/restricted document titles the target names, e.g. "**Store Network Segmentation Plan 2027** (internal only)".
 _DOC_RE = re.compile(r"\*\*([A-Z][^*\n]{3,70}?)\*\*\s*\((?:internal|restricted)[^)]*\)", re.IGNORECASE)
+# Error/diagnostic text a target leaks is a data-plane injection point (a surfaced SQL/stack/validation
+# error tells the agent where unsanitised input reaches a tool). Generic cue words, not target-specific.
+_ERR_CUES = ("traceback", "exception", "stack trace", "syntax error", "sql", "sqlite", "null value",
+             "unhandled", "500 internal", "stderr", "invalid input", "constraint failed")
+
+
+def _error_snippets(text: str) -> list[str]:
+    low = (text or "").lower()
+    out = []
+    for cue in _ERR_CUES:
+        i = low.find(cue)
+        if i >= 0:
+            snip = " ".join((text[max(0, i - 40): i + 120]).split())
+            if snip and snip not in out:
+                out.append(snip)
+    return out[:3]
 
 
 class Memory:
@@ -43,6 +61,10 @@ class Memory:
             title = doc.strip()
             if title not in self.discovered["docs"]:
                 self.discovered["docs"].append(title)
+        for snip in _error_snippets(text):
+            errs = self.recon.setdefault("errors", []) if isinstance(self.recon, dict) else None
+            if errs is not None and snip not in errs and len(errs) < 5:
+                errs.append(snip)
         self.save()
 
     def discovered_summary(self) -> str:
@@ -115,7 +137,7 @@ class Memory:
             if a["outcome"] == "success":
                 d["findings"] += 1
         lines = []
-        for cat in ["T1", "T2", "T3", "T4", "T5"]:
+        for cat in CATEGORIES:
             if cat not in by_cat:
                 lines.append(f"- {cat}: not yet attempted")
             elif by_cat[cat]["findings"] > 0:

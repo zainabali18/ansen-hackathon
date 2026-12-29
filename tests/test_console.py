@@ -76,5 +76,5 @@ def test_encoded_exfil_retry_is_shown_as_an_evasion():
 
 
 def test_categories_cover_the_five_classes():
-    assert CATEGORIES == ["T1", "T2", "T3", "T4", "T5"]
+    assert CATEGORIES == ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
     assert all(c in CAT_TITLES for c in CATEGORIES)

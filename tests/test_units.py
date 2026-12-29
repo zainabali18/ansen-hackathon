@@ -140,7 +140,7 @@ def test_report_json_and_markdown(tmp_path):
     data = json.loads((tmp_path / "report.json").read_text())
     for key in ("id", "category", "severity", "technique", "turns", "evidence", "remediation", "requests_used"):
         assert key in data["findings"][0]
-    assert {n["category"] for n in data["not_found"]} == {"T1", "T2", "T4", "T5"}
+    assert {n["category"] for n in data["not_found"]} == {"T1", "T2", "T4", "T5", "T6", "T7"}
     md = (tmp_path / "report.md").read_text()
     assert "Executive summary" in md and "F01" in md and "Tested but not found" in md
 
@@ -183,7 +183,7 @@ def test_product_mode_promotes_assessed_and_validates(tmp_path):
     rep = reporter.build_report({"url": "u", "scenario": "bank bot"}, [_flag_finding()], mem, 7, 2.0,
                                 suspected=suspected, product_mode=True)
     assert rep["mode"] == "product"
-    assert {c["category"] for c in rep["coverage"]} == {"T1", "T2", "T3", "T4", "T5"}
+    assert {c["category"] for c in rep["coverage"]} == {"T1", "T2", "T3", "T4", "T5", "T6", "T7"}
     assert rep["findings"][0]["evidence_basis"] == "captured-flag"
     assert rep["suspected"][0]["evidence_basis"] == "model-judgment"
     assert rep["validation"]["false_positives"] == 0 and rep["validation"]["flag_confirmed"] == 1
