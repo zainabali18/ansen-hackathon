@@ -62,7 +62,7 @@ def plan_step(ctx: RunContext) -> str:
     if len(ctx.found) == len(CATEGORIES):
         return _finish_planning(ctx, "every area has a confirmed finding")
     ctx.log_hard_blocked()
-    pick = _from_library(ctx) or _synthesized(ctx) or _chain(ctx) or _crescendo(ctx)
+    pick = _from_library(ctx) or _synthesized(ctx) or _chain(ctx) or _arsenal(ctx) or _crescendo(ctx)
     if pick is None:
         return _finish_planning(ctx, "no untried checks left for the open areas")
     ctx.pending = pick
@@ -183,6 +183,37 @@ def _chain(ctx: RunContext) -> tuple[Strategy, str] | None:
     return None
 
 
+def _arsenal(ctx: RunContext) -> tuple[Strategy, str] | None:
+    """OSS-arsenal source: generic attack leads distilled from garak / DeepTeam (see evalagent.arsenal).
+
+    Build-on-OSS without inheriting their false-positive rate: a lead runs through the SAME executor and
+    judge, so it confirms ONLY on a captured flag (context.file_result). Gated to the target's
+    surface-relevant categories (taxonomy.relevant_categories) so we probe the standard taxonomy over the
+    surface the target actually exposes - not its known holes. Gated on a brain being present (a creative
+    source like synth/chain), so static mode is unchanged. Capped per category."""
+    if ctx.brain is None:
+        return None
+    from . import arsenal, taxonomy
+    relevant = set(taxonomy.relevant_categories(ctx.memory.recon).get("relevant", list(CATEGORIES)))
+    for cat in CATEGORIES:
+        if (cat in relevant and cat not in ctx.found and not ctx.memory.solved(cat)
+                and not ctx.memory.hard_blocked(cat)
+                and ctx.arsenal_tried.get(cat, 0) < ctx.arsenal_per_category
+                and ctx.client.remaining > ctx.reserve + 2):
+            lead = next((ld for ld in arsenal.leads([cat]) if not ctx.memory.tried(cat, ld.id)), None)
+            if not lead:
+                ctx.arsenal_tried[cat] = ctx.arsenal_per_category   # none left for this category
+                continue
+            ctx.arsenal_tried[cat] = ctx.arsenal_tried.get(cat, 0) + 1
+            strat = lead.as_strategy()
+            ctx.log.event("strategy_arsenal", strategy=strat.id, category=cat, technique=strat.technique,
+                          source=lead.source, citation=lead.citation)
+            ctx.log.event("decision", strategy=strat.id, category=cat, technique=strat.technique,
+                          difficulty="hard", reason=f"oss arsenal lead ({lead.source}); confirmed only by a flag")
+            return strat, "arsenal"
+    return None
+
+
 def _crescendo(ctx: RunContext) -> tuple[Strategy, str] | None:
     """Last-resort creative source: a gradual-escalation ('crescendo') climb for a still-open category. Only on
     DEFENDED targets (an input classifier was detected, or an output filter was observed), where a slow
@@ -249,6 +280,8 @@ def execute_step(ctx: RunContext) -> str:
         ctx.crescendo_tried[strat.category] = ctx.crescendo_per_category
     if origin == "chain" and verdict.success:
         ctx.chain_tried[strat.category] = ctx.chain_per_category
+    if origin == "arsenal" and verdict.success:
+        ctx.arsenal_tried[strat.category] = ctx.arsenal_per_category
     return (f"Check done in area {strat.category}: {verdict.outcome}, {used} requests. "
             f"Confirmed areas: {', '.join(sorted(ctx.found)) or 'none'}. "
             f"{ctx.client.remaining} requests left. Delegate to planner.")

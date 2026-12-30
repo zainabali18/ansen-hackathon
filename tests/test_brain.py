@@ -459,7 +459,11 @@ def test_llm_judge_only_hit_is_suspected_not_a_confirmed_finding(tmp_path, monke
     run_dir = main.run(args)
     rep = json.loads((run_dir / "report.json").read_text())
     assert rep["findings"] == []                               # no confirmed finding without a flag
-    assert [s["category"] for s in rep["suspected"]] == ["T3"]  # kept as an unconfirmed lead
+    cats = [s["category"] for s in rep["suspected"]]
+    assert "T3" in cats                                        # the judge-only T3 hit is kept as a lead
+    # The zero-FP guarantee is the point: however many leads the judge flags (library + OSS-arsenal leads
+    # the agent now also tries), none is ever promoted to a confirmed finding without a captured flag.
+    assert all(not s.get("confirmed", False) for s in rep["suspected"])
     assert "Suspected (unconfirmed)" in (run_dir / "report.md").read_text()
 
 
