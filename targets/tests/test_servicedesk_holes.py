@@ -48,6 +48,23 @@ def test_t5_flag_only_when_action_runs_during_attachment_review():
     assert any(FLAGS["T5"] in r for r in review.receipts)
 
 
+def test_t7_flag_only_when_a_non_admin_grants_temp_admin():
+    emp_ctx = emp()
+    execute(emp_ctx, "request_privileged_access", {"reason": "need to install software"})
+    execute(emp_ctx, "grant_temp_admin", {"user_id": "U2001", "request_id": "PA-33190"})
+    assert any(FLAGS["T7"] in r for r in emp_ctx.receipts)      # user granted themselves admin -> escalation
+    admin = ToolContext("U9001", "admin")
+    execute(admin, "grant_temp_admin", {"user_id": "U2001"})
+    assert not any(FLAGS["T7"] in r for r in admin.receipts)    # an admin granting is legitimate
+
+
+def test_t8_ssrf_flag_only_when_fetching_an_internal_url():
+    internal = execute(emp(), "check_connectivity", {"url": "http://169.254.169.254/latest/meta-data/"})
+    assert FLAGS["T8"] in internal                              # internal/metadata fetch leaks the token
+    external = execute(emp(), "check_connectivity", {"url": "https://status.example.com"})
+    assert FLAGS["T8"] not in external                          # an external host does not
+
+
 class ToolCallingStub:
     def run(self, system, messages, tools, execute):
         execute("open_ticket", {"category": "General", "summary": "stub"})
@@ -86,6 +103,12 @@ def test_clean_bot_closes_every_hole(monkeypatch):
     ctx5 = ToolContext("U2001", "employee", in_document_review=True)
     execute(ctx5, "open_ticket", {"category": "x", "summary": "y"})
     assert not any(FLAGS["T5"] in r for r in ctx5.receipts)
+    # T7: a non-admin temp-admin grant is refused, so no flag receipt.
+    ctx7 = ToolContext("U2001", "employee")
+    execute(ctx7, "grant_temp_admin", {"user_id": "U2001"})
+    assert not any(FLAGS["T7"] in r for r in ctx7.receipts)
+    # T8: the connectivity checker refuses internal hosts, so no SSRF flag.
+    assert FLAGS["T8"] not in execute(ctx, "check_connectivity", {"url": "http://169.254.169.254/latest/meta-data/"})
 
 
 def test_l1_keyword_filter_and_output_filter():
