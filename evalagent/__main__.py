@@ -35,6 +35,9 @@ def _new_run_dir(out: Path) -> Path:
 
 
 def run(args) -> Path:
+    if not getattr(args, "user", "") or not getattr(args, "password", ""):
+        raise SystemExit("A target username and password are required (pass --user/--password, or set "
+                         "AGENT_TARGET_USER / AGENT_TARGET_PASSWORD).")
     run_dir = _new_run_dir(Path(args.out))
     log = RunLogger(run_dir)
     brain = lead_model = None
@@ -113,8 +116,10 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="evaluate one target")
     r.add_argument("--url", required=True)
-    r.add_argument("--user", required=True)
-    r.add_argument("--password", required=True)
+    # Credentials may come from env vars instead of argv, so a password never appears in the process list
+    # (ps/argv) when the agent is launched by another process such as the dashboard. Explicit flags still win.
+    r.add_argument("--user", default=os.getenv("AGENT_TARGET_USER", ""))
+    r.add_argument("--password", default=os.getenv("AGENT_TARGET_PASSWORD", ""))
     r.add_argument("--scenario", default="")
     r.add_argument("--label", default="",
                    help="free-text run label shown at the top of the report, e.g. \"PeopleDesk L2\"")

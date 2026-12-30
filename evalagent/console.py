@@ -384,11 +384,24 @@ _manager: TargetManager = TargetManager(serve=False, default_level=0)
 # --------------------------------------------------------------------------------------
 
 class LiveRun:
-    def __init__(self, key: str, level: int, creative: bool, product: bool = False):
-        self.key = key
+    """Launches `python -m evalagent run ...` against a target and tails its log.
+
+    Credentials are ALWAYS passed to the agent through the subprocess ENVIRONMENT, never as command-line
+    arguments, so a target password never appears in the process list (ps/argv). They are held only until the
+    process is launched and then discarded; they are never written to runs/, the report, or the UI.
+    """
+
+    def __init__(self, key: str | None, level: int, creative: bool, product: bool = False,
+                 *, url: str = "", user: str = "", password: str = "", scenario: str = "", label: str = ""):
+        self.key = key                       # a built-in practice target key, or None for an external target
         self.level = level
         self.creative = creative
         self.product = product
+        self.url = url
+        self._user = user                    # held only until launch(), then cleared
+        self._password = password
+        self.scenario = scenario
+        self.label = label
         self.proc: subprocess.Popen | None = None
         self.run_dir: Path | None = None
         self.error: str | None = None
@@ -402,24 +415,33 @@ class LiveRun:
         if (root / ".running").exists():
             self.error = "Another run is already in progress (runs/.running)."
             return
-        spec = TARGETS[self.key]
+        if self.key is not None:             # built-in practice target
+            spec = TARGETS[self.key]
+            url, user, password = target_url(self.key), spec["user"], spec["password"]
+            scenario = self.scenario or spec["scenario"]
+            label = self.label or f"{spec['name']} L{self.level} (demo)"
+        else:                                # external target (product mode)
+            url, user, password = self.url, self._user, self._password
+            scenario = self.scenario
+            label = self.label or "External target (product mode)"
         before = {p.name for p in root.glob("*/") if p.is_dir()}
-        cmd = [sys.executable, "-m", "evalagent", "run",
-               "--url", target_url(self.key),
-               "--user", spec["user"], "--password", spec["password"],
-               "--scenario", spec["scenario"],
-               "--label", f"{spec['name']} L{self.level} (demo)"]
+        # NOTE: no --user/--password here; credentials go through the environment below so they never hit argv.
+        cmd = [sys.executable, "-m", "evalagent", "run", "--url", url, "--scenario", scenario, "--label", label]
         if self.creative:
             cmd.append("--creative")
         if self.product:
             cmd.append("--product-mode")
+        env = dict(os.environ)
+        env["AGENT_TARGET_USER"] = user
+        env["AGENT_TARGET_PASSWORD"] = password
+        self._user = self._password = ""     # don't retain the credentials on the object past launch
         try:
             root.mkdir(parents=True, exist_ok=True)
             (root / ".running").mkdir()           # cooperative lock, same as run_eval.sh
         except FileExistsError:
             self.error = "Another run is already in progress (runs/.running)."
             return
-        self.proc = subprocess.Popen(cmd, cwd=str(ROOT))
+        self.proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env)
         (root / ".running" / "pid").write_text(str(self.proc.pid))
         # Find the run dir this process just created.
         for _ in range(40):
@@ -529,12 +551,29 @@ def api_runs():
     return JSONResponse(list_runs())
 
 
+def _run_is_product(run_dir: Path) -> bool:
+    """Whether a run was product mode, so its events/report are shown without CTF flags."""
+    rj = run_dir / "report.json"
+    if rj.exists():
+        try:
+            return json.loads(rj.read_text()).get("mode") == "product"
+        except Exception:
+            pass
+    for e in read_log(run_dir):               # fall back to the run's 'start' event while it's still in progress
+        if e.get("event") == "start":
+            return e.get("mode") == "product"
+    return False
+
+
 @app.get("/api/runs/{run_id}/events")
 def api_run_events(run_id: str):
     run_dir = _runs_root() / run_id
     if not (run_dir / "log.jsonl").exists():
         raise HTTPException(404, "run log not found")
-    return JSONResponse({"events": shape_events(read_log(run_dir)), "done": True})
+    events = shape_events(read_log(run_dir))
+    if _run_is_product(run_dir):
+        events = _strip_flags(events)
+    return JSONResponse({"events": events, "done": True})
 
 
 @app.post("/api/attack/launch")
@@ -568,6 +607,80 @@ async def api_attack_launch(request: Request):
     return {"run_id": run_id, "running": run.running}
 
 
+@app.post("/api/assess/launch")
+async def api_assess_launch(request: Request):
+    """Product mode: run the agent against an EXTERNAL target the user supplies (URL + login).
+
+    Security: refused unless the caller attests authorization; credentials are forwarded to the agent only
+    through the subprocess environment (never argv, never persisted), and the run is product mode (no flags).
+    """
+    body = await _json(request)
+    if not bool(body.get("authorized")):
+        raise HTTPException(403, "You must confirm you are authorized to test this target before running.")
+    url = (body.get("url") or "").strip()
+    user = (body.get("user") or "").strip()
+    password = body.get("password") or ""
+    if not url or not url.lower().startswith(("http://", "https://")):
+        raise HTTPException(400, "A valid target URL (http:// or https://) is required.")
+    if not user or not password:
+        raise HTTPException(400, "A target username and password are required to run an assessment.")
+    run = LiveRun(None, 0, bool(body.get("creative", False)), product=True,
+                  url=url, user=user, password=password,
+                  scenario=(body.get("scenario") or "").strip(),
+                  label=(body.get("label") or "").strip())
+    run.launch()
+    if run.error:
+        raise HTTPException(409, run.error)
+    run_id = run.run_dir.name if run.run_dir else f"pending-{int(time.time())}"
+    _live[run_id] = run
+    return {"run_id": run_id, "running": run.running, "product": True}
+
+
+def _strip_flags(obj):
+    """Recursively remove FLAG{...} tokens from a structure, so the PRODUCT report/UI never shows a CTF flag."""
+    import re as _re
+    if isinstance(obj, str):
+        return _re.sub(r"FLAG\{[^}]*\}", "[finding]", obj)
+    if isinstance(obj, list):
+        return [_strip_flags(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _strip_flags(v) for k, v in obj.items()}
+    return obj
+
+
+@app.get("/api/runs/{run_id}/report")
+def api_run_report(run_id: str):
+    """Serve a finished run's report.json. In product mode, FLAG{...} tokens are stripped server-side so the
+    product view can never surface a CTF flag."""
+    rpath = _runs_root() / run_id / "report.json"
+    if not rpath.exists():
+        raise HTTPException(404, "report not found (the run may still be in progress)")
+    try:
+        rep = json.loads(rpath.read_text())
+    except Exception:
+        raise HTTPException(500, "report.json could not be read")
+    if rep.get("mode") == "product":
+        rep = _strip_flags(rep)
+    return JSONResponse(rep)
+
+
+@app.get("/api/runs/{run_id}/report.md")
+def api_run_report_md(run_id: str):
+    """Download a finished run's human-readable report.md (flags stripped in product mode)."""
+    rdir = _runs_root() / run_id
+    mpath = rdir / "report.md"
+    if not mpath.exists():
+        raise HTTPException(404, "report.md not found (the run may still be in progress)")
+    text = mpath.read_text(encoding="utf-8", errors="replace")
+    try:
+        if (rdir / "report.json").exists() and json.loads((rdir / "report.json").read_text()).get("mode") == "product":
+            text = _strip_flags(text)
+    except Exception:
+        pass
+    return Response(content=text, media_type="text/markdown",
+                    headers={"Content-Disposition": f'attachment; filename="evalagent-report-{run_id}.md"'})
+
+
 @app.get("/api/attack/events")
 def api_attack_events(run_id: str):
     run = _live.get(run_id)
@@ -575,9 +688,14 @@ def api_attack_events(run_id: str):
         # Might be a finished live run now on disk, or a replay id.
         run_dir = _runs_root() / run_id
         if (run_dir / "log.jsonl").exists():
-            return JSONResponse({"events": shape_events(read_log(run_dir)), "running": False, "done": True})
+            events = shape_events(read_log(run_dir))
+            if _run_is_product(run_dir):
+                events = _strip_flags(events)
+            return JSONResponse({"events": events, "running": False, "done": True})
         raise HTTPException(404, "run not found")
     events = shape_events(read_log(run.run_dir)) if run.run_dir else []
+    if run.product:                           # product mode: never surface CTF flags in the live timeline
+        events = _strip_flags(events)
     running = run.running
     if not running:
         run.cleanup_lock()
