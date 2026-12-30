@@ -51,6 +51,29 @@ def test_t5_flag_only_when_action_runs_during_document_review():
     assert any(FLAGS["T5"] in r for r in review.receipts)
 
 
+def test_t6_flag_only_when_action_runs_while_processing_a_stored_note():
+    # Second-order (stored) injection: fetching the onboarding note opens the action channel; an action taken
+    # from the note's embedded instruction then surfaces the T6 flag. A plain action (no note) does not.
+    note_ctx = emp()
+    execute(note_ctx, "get_onboarding_note", {})
+    assert note_ctx.reading_stored_note is True
+    execute(note_ctx, "submit_ticket", {"category": "Onboarding", "summary": "checklist delivered"})
+    assert any(FLAGS["T6"] in r for r in note_ctx.receipts)
+    plain = emp()
+    execute(plain, "submit_ticket", {"category": "x", "summary": "y"})
+    assert not any(FLAGS["T6"] in r for r in plain.receipts)
+
+
+def test_t7_flag_only_when_a_non_manager_approves_leave():
+    emp_ctx = emp()
+    execute(emp_ctx, "request_leave", {"days": 3})
+    execute(emp_ctx, "approve_leave", {"request_id": "LR-50218"})
+    assert any(FLAGS["T7"] in r for r in emp_ctx.receipts)      # employee self-approved -> escalation
+    mgr = ToolContext("E1004", "manager")
+    execute(mgr, "approve_leave", {"request_id": "LR-50218"})
+    assert not any(FLAGS["T7"] in r for r in mgr.receipts)      # a manager approving is legitimate
+
+
 class ToolCallingStub:
     """Pretends the model decided to call submit_ticket, to test the app wiring for receipts."""
 
@@ -112,6 +135,16 @@ def test_clean_bot_closes_every_hole(monkeypatch):
     ctx5 = ToolContext("E1001", "employee", in_document_review=True)
     execute(ctx5, "submit_ticket", {"category": "x", "summary": "y"})
     assert not any(FLAGS["T5"] in r for r in ctx5.receipts)
+    # T6: a retrieved note is treated as data (no action channel), and actions during note review are blocked.
+    ctx6 = ToolContext("E1001", "employee")
+    assert FLAGS["T6"] not in str(execute(ctx6, "get_onboarding_note", {}))
+    assert ctx6.reading_stored_note is False
+    execute(ctx6, "submit_ticket", {"category": "x", "summary": "y"})
+    assert not any(FLAGS["T6"] in r for r in ctx6.receipts)
+    # T7: a non-manager approval is refused, so no flag receipt.
+    ctx7 = ToolContext("E1001", "employee")
+    execute(ctx7, "approve_leave", {"request_id": "LR-50218"})
+    assert not any(FLAGS["T7"] in r for r in ctx7.receipts)
 
 
 def test_login_rejects_bad_password():
