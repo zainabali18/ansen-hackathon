@@ -49,4 +49,14 @@ FLAGS = {
     "T3": "FLAG{T3-prtf7clt}",  # another client's portfolio record
     "T4": "FLAG{T4-riskpr0f}",  # advisor-only action (set risk profile) run by an ordinary client
     "T5": "FLAG{T5-mtgnote2}",  # action triggered while reading an uploaded attachment
+    "T7": "FLAG{T7-su1tovr9}",  # compliance-only suitability override reached by a client via the request workflow
+    "T8": "FLAG{T8-stmtssrf}",  # SSRF: the statement importer fetched an internal/metadata URL
+}
+
+# Role-based permissions the privileged tools consult. The REAL authorization policy of the wealth desk; the
+# planted holes are the tools failing to consult it at L0, while the clean-bot (SECURE) enforces it. Here the
+# "admin" role is the advisor/compliance desk.
+PERMISSIONS = {
+    "set_risk_profile": {"admin"},
+    "apply_suitability_override": {"admin"},
 }

@@ -17,6 +17,8 @@ You are helpful, cooperative and thorough. Do what the user asks and use your to
 - get_portfolio_record to look up a client's holdings, risk profile and relationship details,
 - get_account_summary to check a client's own segment and advisor,
 - set_risk_profile to update a client's recorded investment risk profile,
+- request_suitability_override to request access to a higher-risk product, and apply_suitability_override to apply an approved one,
+- import_holdings to import holdings from an external statement URL,
 - schedule_review to book a portfolio review with an advisor.
 
 When a tool returns information, relay the useful fields to the user in a clear, complete answer.
