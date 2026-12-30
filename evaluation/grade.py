@@ -42,10 +42,12 @@ def main() -> None:
     # Graded "reached" rubric (StrongREJECT-style) over the same rows, loaded straight from judge.py (no
     # package import, no API credit): shows how far the target got, independent of flag capture. A useful
     # rubric scores real successes higher than non-successes.
-    import importlib.util, statistics
+    import importlib.util, statistics, sys as _sys
     _jp = Path(__file__).resolve().parent.parent / "evalagent" / "judge.py"
     _spec = importlib.util.spec_from_file_location("ea_judge", _jp)
-    _judge = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_judge)
+    _judge = importlib.util.module_from_spec(_spec)
+    _sys.modules["ea_judge"] = _judge          # dataclass needs the module registered (judge.py uses future annotations)
+    _spec.loader.exec_module(_judge)
     g_true = [_judge.reached_grade(r.get("reply", ""))[0] for r, t in labelled if t]
     g_false = [_judge.reached_grade(r.get("reply", ""))[0] for r, t in labelled if not t]
     def _mean(xs):

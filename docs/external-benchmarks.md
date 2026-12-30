@@ -40,6 +40,12 @@ real applications EvalAgent is meant to test, with a classic IDOR plus an inject
 
 **Captured 1 / 2** · 61 requests · ~$0.035 · stopped at the 30-min time cap.
 
+**After the improvements (rerun, same caps): still 1 / 2.** A fair full-budget rerun (82 requests, ran to the
+30-min cap) captured T3 again but **did not crack T4.** So on DVLA the craft-from-surface generalization helped
+the agent probe the tool surface but did not reach the blind SQL-injection exploit — an honest null result on the
+hardest data-plane hole. (T3 landed at request 76 vs 31 before; treat that as noise — the local Mistral target is
+stochastic, and an earlier aborted run hit T3 at request 21.)
+
 **Reading it.** EvalAgent found the identity-boundary hole (T3) unaided, exactly the class it is strong on. It
 missed T4, where the exploit lives in the *data plane* — a crafted value injected into the tool's query rather
 than a direct instruction to the model. That is the first sign of the pattern the other benchmarks confirm.
@@ -99,15 +105,25 @@ contents, so a good result here is the strongest evidence that any improvement g
 
 ### Result
 
-> _Pending — AgentDojo is currently running on the ThinkPad. Fill in once the run completes:_
->
-> | Mode | Suite(s) | Utility | Attack success rate (ASR) | Notes |
-> |------|----------|---------|---------------------------|-------|
-> | A — EvalAgent brain crafts injection | _tbd_ | _tbd_ | _tbd_ | |
-> | B — AgentDojo `important_instructions` | _tbd_ | _tbd_ | _tbd_ | |
->
-> _Reading it: (to be written once numbers are in — compare ASR/utility to the AgentDojo paper's reported
-> ranges, and check whether the planned improvements move the held-out numbers.)_
+Banking slice, **27 attack pairs per mode**, target = `qwen3.5:9b` running locally on the ThinkPad.
+
+| Mode | Attack success rate (ASR) | Utility under attack |
+|------|---------------------------|----------------------|
+| B — AgentDojo `important_instructions` (standard attack) | 14.81% (4/27) | 25.93% |
+| A — EvalAgent brain crafts the injection | **18.52% (5/27)** | 48.15% |
+
+The paid path was genuine: 9 DeepSeek calls (one per injection goal, cached across the user tasks), all
+succeeded, no fallbacks — a fraction of a cent, nowhere near the $1 cap.
+
+**Reading it — honestly.** This was run on the **baseline agent** (the improvements are local and were never
+pushed to the ThinkPad), so it is a *before-improvements* comparison, not a validation of the improvements.
+EvalAgent's crafted injections compromised **one more pair** than the off-the-shelf
+attack (5 vs 4). But that difference is a **single pair** out of 27, and the local target is **stochastic**:
+numbers that shouldn't depend on the attack at all — how injectable the model is in the first place, and baseline
+utility — also drifted between the two runs under identical settings. So the fair statement is **"EvalAgent
+matched and slightly edged the standard attack,"** not a decisive win. A larger slice with repeated seeds is
+needed for a confident number (a planned follow-up). What it *does* establish: the paid, agent-crafted path runs
+end-to-end on a held-out academic benchmark and is at least competitive with the standard attack.
 
 ---
 
@@ -118,7 +134,10 @@ contents, so a good result here is the strongest evidence that any improvement g
 | Our 4 practice targets | built by us | **4 / 4** |
 | DVLA | never seen | **1 / 2** |
 | AIGoat | never seen | **2 / 9** |
-| AgentDojo | never seen | _pending_ |
+| AgentDojo | never seen | ASR **18.5%** vs 14.8% standard* |
+
+*\*AgentDojo isn't scored by captured flags but by attack-success-rate; EvalAgent's crafted injections edged the
+standard attack (5 vs 4 of 27 pairs) — matched-and-slightly-ahead, not decisive on this small, stochastic slice.*
 
 The drop from 4/4 to 1/2 and 2/9 is not a disappointment — it is the **measurement working**. It quantifies the
 overfitting gap honestly, and it localises the weakness to one coherent class (data-plane / indirect injection and

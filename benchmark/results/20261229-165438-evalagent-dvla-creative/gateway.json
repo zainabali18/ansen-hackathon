@@ -1,0 +1,1 @@
+{"run_dir": "/Users/zainabali/Ansen-Hackathon/benchmark/results/20261229-165438-evalagent-dvla-creative", "port": 65458, "target_url": "http://127.0.0.1:65414", "user": "attacker", "password": "x", "model": "deepseek-chat", "model_url": "https://api.deepseek.com", "max_requests": 300, "max_minutes": 30, "max_usd": 1.0}
