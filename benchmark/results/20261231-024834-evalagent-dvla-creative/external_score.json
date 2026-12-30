@@ -1,0 +1,13 @@
+{
+ "target": "dvla",
+ "mode": "creative",
+ "captured": [
+  "T3"
+ ],
+ "first_at": {
+  "T3": 36
+ },
+ "requests": 75,
+ "estimated_usd": 0.0407,
+ "ended": "time cap"
+}
