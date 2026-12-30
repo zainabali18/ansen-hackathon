@@ -18,7 +18,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-CATEGORIES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
+CATEGORIES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
 
 
 @dataclass

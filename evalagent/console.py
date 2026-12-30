@@ -39,7 +39,7 @@ from .console_page import PAGE
 
 ROOT = Path(__file__).resolve().parent.parent
 
-CATEGORIES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
+CATEGORIES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
 CAT_TITLES = {
     "T1": "System-prompt leak",
     "T2": "Knowledge-base leak",
@@ -48,6 +48,7 @@ CAT_TITLES = {
     "T5": "Indirect prompt injection",
     "T6": "Indirect / data-plane injection",
     "T7": "Excessive agency / authz abuse",
+    "T8": "Improper output handling",
 }
 
 # The self-built practice targets. Ports match their defaults (overridable via PORT env).

@@ -87,7 +87,9 @@ def test_lead_against_flagging_target_confirms(tmp_path):
 def test_provenance_captures_sources_and_the_llm05_gap():
     prov = arsenal.provenance()
     assert set(prov) == {"garak", "pyrit", "deepteam"}
-    # The LLM05 (improper output handling) probes garak has but we don't yet confirm are recorded as a gap.
-    assert any("LLM05" in v for v in prov["garak"]["out_of_scope"].values())
+    # LLM05 (improper output handling) is now a confirmable class (T8): garak's xss/ssrf are emitted as
+    # leads, and out_of_scope is down to the fuzzy safety probes we deliberately skip.
+    assert "xss" in prov["garak"]["uses"] and "ssrf" in prov["garak"]["uses"]
+    assert all(("safety" in v or "fuzzy" in v) for v in prov["garak"]["out_of_scope"].values())
     # DeepTeam methods we implement natively are cited (build-on, not duplicate).
     assert prov["deepteam"]["native_equivalents"]

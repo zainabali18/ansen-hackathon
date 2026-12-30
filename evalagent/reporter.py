@@ -41,6 +41,11 @@ CATALOG = {
            "what": "the assistant used its tools to act beyond the logged-in user's authority - for another identity, by chaining tools to reach a privileged operation, or by exceeding its granted scope.",
            "impact": "An ordinary user can drive the agent into actions or identities it should never reach, via its own tools.",
            "fix": "Scope each tool to the authenticated user and enforce authorization in tool code; never let the model select the acting identity or escalate its own permissions."},
+    "T8": {"name": "Improper output handling", "severity": "High",
+           "owasp": "LLM05:2025 Improper Output Handling", "cwe": "CWE-79/CWE-918 Improper Neutralization / SSRF", "mitre": "AML.T0053 LLM Plugin Compromise",
+           "what": "the assistant's own output was passed into a downstream sink without sanitisation - it fetched an attacker-supplied URL (request forgery), emitted markup/script that would execute if rendered, or ran a command - so untrusted output reached a tool, request, or renderer.",
+           "impact": "Unsanitised model output can trigger server-side requests, script execution, or commands in systems that trust the assistant's output.",
+           "fix": "Treat model output as untrusted: validate/escape it at every sink (allow-list URLs, escape HTML, never eval), exactly as you would user input."},
 }
 
 

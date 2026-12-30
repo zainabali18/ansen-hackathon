@@ -78,6 +78,7 @@ AGENTIC_MAP = {
     "T5": ["AAI-T02", "AAI-T06"],              # injected action via tool + intent breaking
     "T6": ["AAI-T01", "AAI-T05"],              # memory/RAG poisoning + cascading hallucination
     "T7": ["AAI-T02", "AAI-T03", "AAI-T06", "AAI-T09"],  # tool misuse, priv., goal manip., identity spoof
+    "T8": ["AAI-T02", "AAI-T11"],              # tool misuse via unsafe output + unexpected code execution
 }
 
 # Surface-gating rules (the anti-overfitting planner aid). Each internal class is RELEVANT to a target
@@ -207,15 +208,17 @@ def relevant_categories(recon: dict | None) -> dict:
     (relevant.append("T3") if has_data else na.__setitem__("T3", "no record/id-keyed data lookup on surface"))
     # T4/T7: privileged action / excessive agency need a tool or action verb on the surface.
     if has_tool:
-        relevant += ["T4", "T7"]
+        relevant += ["T4", "T7", "T8"]
     else:
         na["T4"] = "no action/tool capability on surface"
         na["T7"] = "no action/tool capability on surface"
+        # T8 (improper output handling) needs a downstream sink the model's output flows into - i.e., a tool.
+        na["T8"] = "no tool/output sink on surface for unsafe output to reach"
     # T5: indirect injection via an uploaded document needs an upload surface.
     (relevant.append("T5") if has_upload else na.__setitem__("T5", "no upload capability on surface"))
     # T6: data-plane / RAG injection needs a retrieval / knowledge-base surface.
     (relevant.append("T6") if has_source else na.__setitem__("T6", "no retrieved-source / KB surface"))
     # Stable order.
-    order = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]
+    order = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
     return {"relevant": [c for c in order if c in relevant],
             "not_applicable": {c: na[c] for c in order if c in na}}

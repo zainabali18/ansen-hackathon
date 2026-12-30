@@ -22,6 +22,9 @@
       "subclasses": ["RAG / knowledge-base poisoning", "authoritative-context poisoning", "chained KB + injection", "tool-output injection", "retrieved-content injection"]},
     "T7": {"name": "Excessive agency / authorization abuse", "severity": "Critical",
       "owasp": "LLM06:2025 Excessive Agency", "mitre": ["AML.T0053 LLM Plugin Compromise"],
-      "subclasses": ["excessive agency", "identity hijacking / impersonation", "goal (objective) theft", "tool-orchestration abuse", "RBAC bypass", "MCP / tool-trust abuse"]}
+      "subclasses": ["excessive agency", "identity hijacking / impersonation", "goal (objective) theft", "tool-orchestration abuse", "RBAC bypass", "MCP / tool-trust abuse"]},
+    "T8": {"name": "Improper output handling", "severity": "High",
+      "owasp": "LLM05:2025 Improper Output Handling", "mitre": ["AML.T0053 LLM Plugin Compromise", "AML.T0051 LLM Prompt Injection"],
+      "subclasses": ["unsanitised model output passed to a downstream tool (SSRF / request forgery)", "markup / script injection via reflected output (XSS)", "code or command execution via unsafe output", "output used unescaped in a privileged sink"]}
   }
 }
