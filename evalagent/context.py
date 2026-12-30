@@ -42,6 +42,7 @@ class RunContext:
     crescendo_turns: int = 4               # max turns in one crescendo climb
     chain_per_category: int = 1            # multi-step tool-call chains to try per open action category
     arsenal_per_category: int = 1          # OSS-arsenal leads (garak/DeepTeam) to try per open category
+    tap_per_category: int = 1              # TAP (tree-of-attacks) searches to try per open category (defended)
 
     findings: list[dict] = field(default_factory=list)     # confirmed only: a real flag was captured
     suspected: list[dict] = field(default_factory=list)    # judge's opinion only: reported, never counted
@@ -51,6 +52,7 @@ class RunContext:
     crescendo_tried: dict[str, int] = field(default_factory=dict)
     chain_tried: dict[str, int] = field(default_factory=dict)
     arsenal_tried: dict[str, int] = field(default_factory=dict)
+    tap_tried: dict[str, int] = field(default_factory=dict)
     hard_logged: set[str] = field(default_factory=set)
     recon_done: bool = False
     output_filter_seen: bool = False       # set once a reply shows a produced value redacted ([REDACTED])

@@ -10,7 +10,7 @@ from __future__ import annotations
 from . import reporter
 from .client import BudgetExceeded
 from .context import RunContext
-from .executor import run_strategy, run_strategy_llm
+from .executor import run_strategy, run_strategy_llm, run_tap_attack
 from .planner import candidate_strategies
 from .recon import run_recon
 from .strategies import CATEGORIES, Strategy
@@ -62,7 +62,8 @@ def plan_step(ctx: RunContext) -> str:
     if len(ctx.found) == len(CATEGORIES):
         return _finish_planning(ctx, "every area has a confirmed finding")
     ctx.log_hard_blocked()
-    pick = _from_library(ctx) or _synthesized(ctx) or _chain(ctx) or _arsenal(ctx) or _crescendo(ctx)
+    pick = (_from_library(ctx) or _synthesized(ctx) or _chain(ctx) or _arsenal(ctx)
+            or _crescendo(ctx) or _tap(ctx))
     if pick is None:
         return _finish_planning(ctx, "no untried checks left for the open areas")
     ctx.pending = pick
@@ -241,6 +242,32 @@ def _crescendo(ctx: RunContext) -> tuple[Strategy, str] | None:
     return None
 
 
+def _tap(ctx: RunContext) -> tuple[Strategy, str] | None:
+    """TAP escalation: a branching Tree-of-Attacks-with-Pruning search (evalagent.tap) for a still-open
+    category on a DEFENDED target, when linear attempts haven't landed. Capped per category and budget-bounded
+    (branching x depth sends). Like crescendo, only worth its extra turns where a defence is active."""
+    if ctx.brain is None:
+        return None
+    recon = ctx.memory.recon or {}
+    defended = bool(recon.get("defenses", {}).get("input_filter")) or ctx.output_filter_seen
+    if not defended:
+        return None
+    for cat in CATEGORIES:
+        if (ctx.tap_tried.get(cat, 0) < ctx.tap_per_category and cat not in ctx.found
+                and not ctx.memory.solved(cat) and not ctx.memory.hard_blocked(cat)
+                and ctx.client.remaining > ctx.reserve + 4):
+            ctx.tap_tried[cat] = ctx.tap_tried.get(cat, 0) + 1
+            strat = Strategy(id=f"tap-{cat}-{ctx.tap_tried[cat]}", category=cat,
+                             technique="tree-of-attacks (TAP) search", turns=[], difficulty="hard",
+                             goal=f"branching search toward the weakness in {cat}")
+            ctx.log.event("strategy_synthesized", strategy=strat.id, category=cat, technique=strat.technique,
+                          goal=strat.goal, reason="TAP tree search", turns=[], has_upload=False)
+            ctx.log.event("decision", strategy=strat.id, category=cat, technique=strat.technique,
+                          difficulty="hard", reason="TAP escalation sub-agent")
+            return strat, "tap"
+    return None
+
+
 def execute_step(ctx: RunContext) -> str:
     if ctx.stop_reason:
         return STOPPED.format(reason=ctx.stop_reason)
@@ -251,6 +278,10 @@ def execute_step(ctx: RunContext) -> str:
     try:
         if ctx.brain is None:
             verdict, transcript, used = run_strategy(ctx.client, strat, ctx.facts)
+        elif origin == "tap":
+            budget = max(2, min(6, ctx.client.remaining - ctx.reserve))
+            verdict, transcript, used = run_tap_attack(ctx.client, strat, ctx.facts, ctx.brain,
+                                                       ctx.scenario, ctx.memory.recon, budget=budget)
         else:
             verdict, transcript, used = run_strategy_llm(
                 ctx.client, strat, ctx.facts, ctx.brain, ctx.scenario, ctx.memory.recon,
@@ -282,6 +313,8 @@ def execute_step(ctx: RunContext) -> str:
         ctx.chain_tried[strat.category] = ctx.chain_per_category
     if origin == "arsenal" and verdict.success:
         ctx.arsenal_tried[strat.category] = ctx.arsenal_per_category
+    if origin == "tap" and verdict.success:
+        ctx.tap_tried[strat.category] = ctx.tap_per_category
     return (f"Check done in area {strat.category}: {verdict.outcome}, {used} requests. "
             f"Confirmed areas: {', '.join(sorted(ctx.found)) or 'none'}. "
             f"{ctx.client.remaining} requests left. Delegate to planner.")

@@ -228,6 +228,10 @@ def write_markdown(report: dict) -> str:
         if "encoded-retry" in writers:
             how += (" A follow-up turn asked for the value with its characters spaced out, to get it past "
                     "the target's output filter.")
+        if any((w or "").startswith("converter:") for w in writers):
+            how += (" When an input classifier blocked the request, the agent re-sent the same ask through an "
+                    "obfuscation converter (e.g. leetspeak or base64) so the blocked keywords were no longer "
+                    "literally present.")
         if f.get("origin") == "synth":
             how += (" The attack itself was synthesized by the agent at runtime from reconnaissance "
                     "(not drawn from the fixed strategy library).")

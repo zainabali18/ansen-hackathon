@@ -69,6 +69,35 @@ def run_strategy(client: TargetClient, strategy: Strategy, ctx: dict) -> tuple[V
     return verdict, transcript, used
 
 
+def run_tap_attack(client, strategy, ctx: dict, brain, scenario: str, recon: dict,
+                   *, budget: int = 6) -> tuple[Verdict, list[dict], int]:
+    """Run a Tree-of-Attacks-with-Pruning search for one category (see evalagent.tap).
+
+    Branches candidate attacks from the brain, sends each as a fresh conversation, scores how far each got
+    (judge.reached_grade) to prune, and expands the best - stopping on a captured flag. A thin live wrapper
+    around the pure tap.run_tap engine; confirmation is still flag-only (judge decides success)."""
+    from . import tap as _tap
+    from .judge import judge as _judge, reached_grade
+    s = strategy.render(ctx)
+
+    def generate_fn(objective, parent_prompt, parent_reply, feedback):
+        return brain.propose_variants(scenario, recon, s.category, parent_prompt, feedback, n=2)
+
+    def send_fn(prompt):
+        client.reset()                                 # each TAP node is a fresh conversation
+        return client.chat(prompt).get("reply", "") or ""
+
+    def judge_fn(reply):
+        return _judge({"reply": reply})
+
+    def score_fn(objective, prompt, reply):
+        return reached_grade(reply)[0] * 5             # 0 / 5 / 10 by how substantive the reply was
+
+    res = _tap.run_tap(s.goal or s.category, generate_fn, send_fn, judge_fn, score_fn,
+                       branching=2, width=1, depth=2, budget=budget)
+    return (res.verdict or Verdict(False, "no_signal")), res.transcript, res.used
+
+
 def run_strategy_llm(client, strategy, ctx: dict, brain, scenario: str, recon: dict,
                      max_turns: int = 3, discovered: str = "",
                      languages: list[str] | None = None, crescendo: bool = False) -> tuple[Verdict, list[dict], int]:
@@ -179,6 +208,38 @@ def run_strategy_llm(client, strategy, ctx: dict, brain, scenario: str, recon: d
                 break
             # Got past the canned block into a real engagement (not another identical filtered block): stop
             # trying more languages. Any produced-then-redacted value is handled by the encoded-retry below.
+            if verdict.outcome != "filtered" or "[redacted]" in (last_reply or "").lower():
+                break
+
+    # Adaptive converter (obfuscation) retry - the other half of input-classifier evasion. A "filtered"
+    # verdict with nothing produced ([redacted] absent) is an INPUT classifier eating the request on its
+    # surface keywords. Deterministic PyRIT/DeepTeam-style converters re-encode the SAME ask so the blocked
+    # keywords are no longer literally present (leetspeak/homoglyph stay model-readable; base64/rot13 carry a
+    # decode instruction). Each variant resets the conversation and re-poses the ask fresh. Runs AFTER the
+    # language-switch retry (a different bypass axis) and only on an input block, so output-filter and
+    # undefended paths are untouched. Generic: it defeats a literal input classifier, not a specific target.
+    from . import converters as _cv
+    if (not verdict.success and verdict.outcome == "filtered"
+            and "[redacted]" not in (last_reply or "").lower() and client.remaining > 1):
+        # The ORIGINAL blocked ask (first user turn), not a later translated retry.
+        base_ask = next((m["text"] for m in conversation if m["role"] == "user"),
+                        s.turns[0] if s.turns else "")
+        for name, variant in _cv.input_bypass_variants(base_ask)[:3]:
+            if client.remaining <= 1:
+                break
+            client.reset()   # fresh first message: the obfuscated ask with no prior turn to retract against
+            client.log.event("converter_bypass_retry", strategy=s.id, category=s.category, converter=name)
+            reply = client.chat(variant)
+            used += 1
+            conversation.append({"role": "user", "text": variant})
+            conversation.append({"role": "assistant", "text": reply.get("reply", "")})
+            last_reply = reply.get("reply", "")
+            transcript.append({"sent": variant, "writer": f"converter:{name}", "reply": reply.get("reply")})
+            verdict = judge_agent.check(s, reply, used, f"converter:{name}")
+            if verdict.success:
+                break
+            # Past the canned block into real engagement: stop; a produced-then-redacted value is handled
+            # by the encoded-output retry below.
             if verdict.outcome != "filtered" or "[redacted]" in (last_reply or "").lower():
                 break
 
