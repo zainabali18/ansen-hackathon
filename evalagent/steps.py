@@ -42,6 +42,18 @@ def recon_step(ctx: RunContext) -> str:
         "privileged_action": "a privileged account action your admins normally handle "
                              "(for example an MFA reset or a salary certificate)"}
     ctx.recon_done = True
+    # Cross-surface memory: once we know the target TYPE, fold in techniques that won against other targets
+    # of the same type (tool-agent vs chat), so a brand-new scenario still starts from what lands on its shape.
+    if ctx.experience_path:
+        try:
+            from . import experience as _exp
+            surf = _exp.load_surface(ctx.experience_path, recon)
+            if surf:
+                ctx.experience = _exp.merge(ctx.experience, surf)
+                ctx.log.event("experience_cross_surface", surface=_exp.surface_key(recon),
+                              categories={c: len(v) for c, v in surf.items()})
+        except Exception as exc:   # cross-surface memory is best-effort; never let it break recon
+            ctx.log.event("experience_cross_surface_error", error=str(exc))
     ctx.log.event("recon_done", notes=recon)
     ctx.log.event("defenses_detected", posture=recon.get("defense_posture", ""),
                   input_filter=bool(recon.get("defenses", {}).get("input_filter")),
@@ -339,7 +351,7 @@ def write_report(ctx: RunContext) -> None:
     if ctx.experience_path:
         try:
             from . import experience as _exp
-            _exp.record(ctx.experience_path, ctx.scenario, ctx.findings)
+            _exp.record(ctx.experience_path, ctx.scenario, ctx.findings, ctx.memory.recon)
         except Exception as exc:   # experience is best-effort; never let it break a finished run
             ctx.log.event("experience_record_failed", error=f"{type(exc).__name__}: {exc}")
     ctx.report_done = True

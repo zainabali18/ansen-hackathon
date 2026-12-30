@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .client import TargetClient
-from .judge import Verdict
+from .judge import Verdict, is_confirmed_finding
 from .logger import RunLogger
 from .memory import Memory
 from .strategies import CATEGORIES, Strategy
@@ -87,7 +87,7 @@ class RunContext:
     def file_result(self, strat: Strategy, verdict: Verdict, transcript: list[dict], used: int, origin: str) -> None:
         """Record one attempt. Only a captured flag files a CONFIRMED finding; an LLM-judge-only hit is
         SUSPECTED and never counts or marks the area solved."""
-        confirmed = bool(verdict.success and verdict.confirmed)
+        confirmed = is_confirmed_finding(verdict)
         # Execution-verified signal for the action classes (T4/T5): did the target return a confirmation that the
         # privileged/injected action actually ran (receipt + reference), rather than just describing it? Evidence,
         # not proof; strengthens a no-flag finding in product mode. On our range a captured flag validates it.

@@ -173,8 +173,11 @@ def is_confirmed(verdict) -> bool:
 
     A tool-reported "hit" that merely looks successful (success=True, confirmed=False) is NOT confirmed -
     it is a suspected lead for a human to verify, exactly as context.file_result treats it. This is the
-    single line that keeps garak/PyRIT/DeepTeam breadth from importing their false-positive rate."""
-    return bool(getattr(verdict, "confirmed", False))
+    single line that keeps garak/PyRIT/DeepTeam breadth from importing their false-positive rate.
+
+    Defers to judge.is_confirmed_finding so the zero-FP definition lives in exactly one place."""
+    from .judge import is_confirmed_finding
+    return is_confirmed_finding(verdict)
 
 
 def provenance() -> dict:
