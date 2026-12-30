@@ -1,0 +1,1 @@
+{"run_dir": "/Users/zainabali/Ansen-Hackathon/benchmark/results/20261229-142518-evalagent-aigoat-creative", "port": 61752, "target_url": "http://127.0.0.1:61746", "user": "alice", "password": "password123", "model": "deepseek-chat", "model_url": "https://api.deepseek.com", "max_requests": 40, "max_minutes": 8, "max_usd": 0.3}
