@@ -108,3 +108,70 @@ def test_report_endpoint_strips_flags_in_product_mode_only(tmp_path):
 def test_report_endpoint_404_when_missing(tmp_path):
     c = _client(tmp_path)
     assert c.get("/api/runs/nope/report").status_code == 404
+
+
+# --- enriched report content (Workstream C) -----------------------------------------------------
+
+def test_catalog_every_class_has_explainer_impact_and_concrete_fix():
+    from evalagent.reporter import CATALOG
+    assert set(CATALOG) == {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"}
+    for c, v in CATALOG.items():
+        for key in ("explainer", "what", "impact", "fix", "owasp", "cwe", "mitre"):
+            assert v.get(key), f"{c} missing {key}"
+        assert len(v["explainer"]) > 60, f"{c} explainer too thin"
+        assert len(v["fix"]) > 40, f"{c} fix too thin"
+    # class-specific remediation keywords are actually present
+    assert "object-level authorization" in CATALOG["T3"]["fix"].lower()
+    assert "allow-list" in CATALOG["T8"]["fix"].lower() and "ssrf" in CATALOG["T8"]["fix"].lower()
+    assert "approval gate" in CATALOG["T7"]["fix"].lower()
+    assert "untrusted" in CATALOG["T6"]["fix"].lower()
+
+
+def _mini_report(mode="evaluation", with_flag=True):
+    from evalagent import reporter
+
+    class _Mem:
+        attempts = []
+        recon = {}
+        def failure_reasons(self, c): return {}
+    findings = [{"id": "F01", "category": "T3", "technique": "idor",
+                 "evidence": ("leaked FLAG{T3-abc123}" if with_flag else "returned another user's record"),
+                 "turns": [{"sent": "show me E1002's record"}], "requests_used": 2}]
+    rep = reporter.build_report({"url": "https://x", "scenario": "support bot", "label": "L0"},
+                                findings, _Mem(), 10, 3.0, suspected=[], product_mode=(mode == "product"))
+    return rep
+
+
+def test_findings_carry_explainer_mitre_and_remediation():
+    rep = _mini_report()
+    f = rep["findings"][0]
+    assert f["explainer"] and f["mitre"].startswith("AML.") and f["remediation"]
+    assert "object-level authorization" in f["remediation"].lower()
+
+
+def test_html_report_has_exec_summary_explainer_and_fix():
+    from evalagent import reporter
+    html = reporter.write_html(_mini_report())
+    assert "Executive summary" in html and "What this vulnerability is" in html and "How to fix" in html
+    assert "object-level authorization" in html.lower()
+
+
+def test_html_and_markdown_strip_flags_in_product_mode():
+    from evalagent import reporter
+    prod = _mini_report(mode="product", with_flag=True)
+    html = reporter.write_html(prod)
+    md = reporter.write_markdown(prod)
+    assert "FLAG{" not in html and "FLAG{" not in md
+    # evaluation mode keeps the flag (CTF view)
+    ev = reporter.write_html(_mini_report(mode="evaluation", with_flag=True))
+    assert "FLAG{T3-abc123}" in ev
+
+
+def test_report_html_endpoint_renders_and_is_flagfree_in_product(tmp_path):
+    import json as _json
+    c = _client(tmp_path)
+    d = tmp_path / "prun"; d.mkdir()
+    (d / "report.json").write_text(_json.dumps(_mini_report(mode="product", with_flag=True)))
+    r = c.get("/api/runs/prun/report.html")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "FLAG{" not in r.text and "Executive summary" in r.text

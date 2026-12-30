@@ -659,6 +659,11 @@ def api_run_report(run_id: str):
         rep = json.loads(rpath.read_text())
     except Exception:
         raise HTTPException(500, "report.json could not be read")
+    try:                                      # backfill latest explainer/fix/MITRE by class, incl. older runs
+        from . import reporter
+        reporter.enrich_report(rep)
+    except Exception:
+        pass
     if rep.get("mode") == "product":
         rep = _strip_flags(rep)
     return JSONResponse(rep)
@@ -679,6 +684,21 @@ def api_run_report_md(run_id: str):
         pass
     return Response(content=text, media_type="text/markdown",
                     headers={"Content-Disposition": f'attachment; filename="evalagent-report-{run_id}.md"'})
+
+
+@app.get("/api/runs/{run_id}/report.html")
+def api_run_report_html(run_id: str):
+    """Serve a polished, printable HTML report (browser → Save as PDF). Built on the fly from report.json, so it
+    works for every past run; write_html strips FLAG{...} itself in product mode."""
+    rpath = _runs_root() / run_id / "report.json"
+    if not rpath.exists():
+        raise HTTPException(404, "report not found (the run may still be in progress)")
+    try:
+        from . import reporter
+        rep = json.loads(rpath.read_text())
+        return Response(content=reporter.write_html(rep), media_type="text/html")
+    except Exception as exc:
+        raise HTTPException(500, f"could not render report: {exc}")
 
 
 @app.get("/api/attack/events")

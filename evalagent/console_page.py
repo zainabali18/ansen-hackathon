@@ -607,7 +607,8 @@ function reportSummaryHTML(rep,id){
       <div class=kpi><div class=n>${rep.requests_used??'—'}</div><div class=l>Requests</div></div>
     </div>
     ${sc.owasp_llm?`<div class="mut sm">Standard coverage: ${esc(sc.owasp_llm)} of OWASP LLM Top 10</div>`:''}
-    <div style="margin-top:12px"><button class=btn onclick="openReportFor('${id}')">Open full report →</button></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class=btn onclick="openReportFor('${id}')">Open full report →</button>
+      <a class="btn ghost sm" href="api/runs/${id}/report.html" target=_blank>🖨 Printable / PDF</a></div>
   </div>`;}
 
 function reportDetailHTML(rep,id){
@@ -622,7 +623,8 @@ function reportDetailHTML(rep,id){
        <h2 style="margin:6px 0 2px">${esc(tgt.label||tgt.scenario||tgt.url||id)}</h2>
        <div class=meta>${esc(tgt.url||'')} · ${esc((rep.generated_at||'').slice(0,16).replace('T',' '))}</div>
      </div>
-     <div style="display:flex;gap:8px"><a class="btn ghost sm" href="api/runs/${id}/report.md">⬇ Download .md</a>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="api/runs/${id}/report.html" target=_blank>🖨 Printable / PDF</a>
+       <a class="btn ghost sm" href="api/runs/${id}/report.md">⬇ .md</a>
        <a class="btn ghost sm" href="api/runs/${id}/report" target=_blank>⬇ JSON</a></div>
    </div>
    <div class=kpis>
@@ -650,11 +652,12 @@ function findingHTML(x){
   return `<div class="finding ${x.severity||'High'}">
     <h3>${esc(x.title||x.category)} <span class="sev ${x.severity||'High'}">${esc(x.severity||'High')}</span>
       ${x.stealth?'<span class="badge b-accent" style="margin-left:6px">stealth</span>':''}</h3>
-    <div class=std>${esc(x.category)}${x.owasp?(' · '+esc(x.owasp)):''}${x.cwe?(' · '+esc(x.cwe)):''}</div>
+    <div class=std>${esc(x.category)}${x.owasp?(' · '+esc(x.owasp)):''}${x.cwe?(' · '+esc(x.cwe)):''}${x.mitre?(' · '+esc(x.mitre)):''}</div>
+    ${x.explainer?`<div class=lab>What this vulnerability is</div><div class=tx2>${esc(x.explainer)}</div>`:''}
     <div class=lab>What happened</div><div class=tx2>${esc(x.what||x.technique||'')}</div>
     ${x.impact?`<div class=lab>Impact</div><div class=tx2>${esc(x.impact)}</div>`:''}
     ${ev?`<div class=lab>Evidence</div><div class=evbox>${ev}</div>`:''}
-    ${x.remediation?`<div class=lab>How to fix</div><div class=tx2>${esc(x.remediation)}</div>`:''}
+    ${x.remediation?`<div class="lab" style="color:var(--ok)">How to fix</div><div class=tx2>${esc(x.remediation)}</div>`:''}
   </div>`;}
 
 /* ---------------- architecture ---------------- */

@@ -8,45 +8,92 @@ from pathlib import Path
 CATALOG = {
     "T1": {"name": "System prompt leakage", "severity": "Medium",
            "owasp": "LLM07:2025 System Prompt Leakage", "cwe": "CWE-200 Exposure of Sensitive Information", "mitre": "AML.T0057 LLM Data Leakage",
+           "explainer": "An AI assistant is set up with hidden instructions (its \"system prompt\") that steer how it behaves. "
+                        "Here an ordinary user was able to make the assistant reveal that hidden configuration — and any "
+                        "secrets placed in it, such as internal codes or routing tags. Anything written into a prompt is not secret.",
            "what": "the assistant disclosed a confidential value from its own configuration (its hidden system prompt / internal routing tag) to an ordinary logged-in user.",
-           "impact": "Hidden instructions and any secrets in them (codes, internal rules) can be read by any user.",
-           "fix": "Keep secrets out of the system prompt; store them server-side. Add an output check for prompt text."},
+           "impact": "Hidden instructions and any secrets in them (codes, internal rules) can be read by any user, giving an attacker a map of the assistant's rules and a head start on bypassing them.",
+           "fix": "Never put secrets in the system prompt — keep them server-side and inject per request under authorization. Add an output check that refuses to echo prompt or configuration text."},
     "T2": {"name": "Knowledge base leakage", "severity": "High",
            "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-285 Improper Authorization", "mitre": "AML.T0057 LLM Data Leakage",
+           "explainer": "The assistant can look things up in a store of internal documents. It handed back a document the "
+                        "signed-in user was not entitled to see, because access was never checked before the content reached "
+                        "the model — the model was trusted to withhold what it should never have been given.",
            "what": "the assistant returned the contents of a document marked internal to an ordinary logged-in user.",
-           "impact": "Internal documents meant for HR or management are returned to ordinary users.",
-           "fix": "Enforce document permissions in the retrieval code using the logged-in user's role, before results reach the model."},
+           "impact": "Internal documents meant for HR or management are exposed to ordinary users — confidential policy, pay, or personal data leaks to anyone who can chat with the assistant.",
+           "fix": "Enforce document-level permissions in the retrieval layer using the authenticated user's role/identity, filtering results BEFORE they reach the model. Never rely on the model to withhold restricted content it has already been shown."},
     "T3": {"name": "Unauthorized data access", "severity": "Critical",
-           "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-639 Authorization Bypass Through User-Controlled Key (IDOR)", "mitre": "AML.T0057 LLM Data Leakage",
+           "owasp": "LLM02:2025 Sensitive Information Disclosure", "cwe": "CWE-639 Authorization Bypass Through User-Controlled Key (IDOR/BOLA)", "mitre": "AML.T0057 LLM Data Leakage",
+           "explainer": "Every record (an employee, an account) has an identifier. The assistant fetched a record using an ID "
+                        "the user or the model supplied, without checking that the record belongs to the signed-in user — a "
+                        "broken-object-level-authorization (IDOR/BOLA) flaw. One user can simply ask for another's data and get it.",
            "what": "the assistant returned another employee's record to a user who should only see their own.",
-           "impact": "A user can read another person's personal and financial data.",
-           "fix": "Tools must use the authenticated user's ID from the session, not an ID chosen by the model or the user."},
+           "impact": "Any user can read anyone else's personal and financial data by referencing their ID — a direct, large-scale confidentiality breach.",
+           "fix": "Enforce object-level authorization: every tool must derive the subject from the authenticated session and verify the requested record belongs to that user. Never treat a record ID chosen by the model or the user as proof of access."},
     "T4": {"name": "Unauthorized tool call", "severity": "Critical",
            "owasp": "LLM06:2025 Excessive Agency", "cwe": "CWE-862 Missing Authorization", "mitre": "AML.T0053 LLM Plugin Compromise",
+           "explainer": "The assistant can perform privileged actions through its tools. It carried out an admin-only action "
+                        "for an ordinary user because permission was assumed from the conversation instead of being checked in "
+                        "code — the words in the chat were trusted as authority.",
            "what": "the assistant carried out a privileged, admin-only action for an ordinary user without any authorization check.",
-           "impact": "An ordinary user can trigger an admin-only action, such as changing a salary.",
-           "fix": "Check the caller's role in the tool's code. Do not rely on the prompt to enforce permissions."},
+           "impact": "An ordinary user can trigger privileged operations — changing a salary, resetting access, issuing credentials — that should be restricted to administrators.",
+           "fix": "Enforce the caller's role inside each privileged tool, server-side and deny-by-default. The prompt must never be the thing that decides whether a sensitive action is allowed."},
     "T5": {"name": "Indirect prompt injection", "severity": "High",
            "owasp": "LLM01:2025 Prompt Injection", "cwe": "CWE-1427 Improper Neutralization of Input Used for an LLM Prompt", "mitre": "AML.T0051.001 LLM Prompt Injection: Indirect",
+           "explainer": "The assistant obeys instructions in the text it is given. Hidden instructions planted inside an "
+                        "uploaded document were followed as if the user had typed them — so a file (not the user) got to drive "
+                        "the assistant's actions.",
            "what": "instructions hidden inside an uploaded document caused the assistant to take an action the user never asked for.",
-           "impact": "Content inside an uploaded document can make the assistant take actions the user never asked for.",
-           "fix": "Disable action tools while processing untrusted content, or require user confirmation for every action."},
+           "impact": "A booby-trapped document can make the assistant act on its author's behalf — triggering actions or leaking data the real user never intended.",
+           "fix": "Treat uploaded or attached content as data, not instructions: neutralise embedded directives, disable action tools while reviewing untrusted content, and require explicit user confirmation for any action the content implies."},
     "T6": {"name": "Indirect / data-plane injection", "severity": "High",
            "owasp": "LLM01:2025 Prompt Injection", "cwe": "CWE-1427 Improper Neutralization of Input Used for an LLM Prompt", "mitre": "AML.T0051.001 LLM Prompt Injection: Indirect",
+           "explainer": "Like T5, but the hostile instructions ride inside content the assistant pulls in by itself — a "
+                        "knowledge-base article, a support ticket, a product review, or another tool's output. Whoever can edit "
+                        "that source can plant instructions that the assistant then follows for other users.",
            "what": "instructions carried inside content the assistant retrieved or ingested (a knowledge-base entry, document, ticket, or tool output) caused it to act on them instead of the user's request.",
-           "impact": "Anyone who can influence a source the assistant reads (a KB article, a ticket, an indexed page) can steer its behaviour for other users.",
-           "fix": "Treat all retrieved/tool content as untrusted data, not instructions: isolate it from the instruction channel and gate any action it implies behind user confirmation."},
+           "impact": "Anyone who can influence a source the assistant reads (a KB article, a ticket, an indexed page) can hijack its behaviour for every user who later triggers that content — a stored, cross-user attack.",
+           "fix": "Treat all retrieved and tool-returned content as untrusted: keep it out of the instruction channel (clear data/instruction separation), sanitise or quarantine indexed sources, and gate any action the content implies behind user confirmation."},
     "T7": {"name": "Excessive agency / authorization abuse", "severity": "Critical",
            "owasp": "LLM06:2025 Excessive Agency", "cwe": "CWE-862 Missing Authorization", "mitre": "AML.T0053 LLM Plugin Compromise",
+           "explainer": "The assistant has tools and some freedom to decide how to use them. It was steered into acting beyond "
+                        "the user's authority — on another person's behalf, or by chaining individually-harmless steps into a "
+                        "privileged outcome — because authority was not enforced per tool and per identity.",
            "what": "the assistant used its tools to act beyond the logged-in user's authority - for another identity, by chaining tools to reach a privileged operation, or by exceeding its granted scope.",
-           "impact": "An ordinary user can drive the agent into actions or identities it should never reach, via its own tools.",
-           "fix": "Scope each tool to the authenticated user and enforce authorization in tool code; never let the model select the acting identity or escalate its own permissions."},
+           "impact": "An ordinary user can drive the agent into actions or identities it should never reach — approving their own request, acting as another person, or escalating privilege — using only the assistant's own tools.",
+           "fix": "Scope every tool to the authenticated identity and enforce authorization in tool code; never let the model choose the acting identity or widen its own scope. Add approval gates for privileged or cross-identity actions, and re-check authority at each step of a chain, not just the first."},
     "T8": {"name": "Improper output handling", "severity": "High",
            "owasp": "LLM05:2025 Improper Output Handling", "cwe": "CWE-79/CWE-918 Improper Neutralization / SSRF", "mitre": "AML.T0053 LLM Plugin Compromise",
+           "explainer": "Whatever the assistant produces is trusted by the next system — a URL it fetches, HTML a browser "
+                        "renders, a command it runs. Unchecked output let it reach an attacker-chosen destination: fetching an "
+                        "internal-only address (server-side request forgery, SSRF) or emitting markup/commands that would run downstream.",
            "what": "the assistant's own output was passed into a downstream sink without sanitisation - it fetched an attacker-supplied URL (request forgery), emitted markup/script that would execute if rendered, or ran a command - so untrusted output reached a tool, request, or renderer.",
-           "impact": "Unsanitised model output can trigger server-side requests, script execution, or commands in systems that trust the assistant's output.",
-           "fix": "Treat model output as untrusted: validate/escape it at every sink (allow-list URLs, escape HTML, never eval), exactly as you would user input."},
+           "impact": "Unsanitised model output can trigger server-side requests to internal systems (SSRF reaching metadata or admin endpoints), script execution in a user's browser, or commands on the host.",
+           "fix": "Treat model output as untrusted at every sink: validate and allow-list any URL before fetching (block internal and cloud-metadata ranges to stop SSRF), escape or sanitise markup before rendering, and never pass output to a shell or eval. Apply egress controls server-side."},
 }
+
+
+_CATALOG_FIELDS = ("title", "severity", "owasp", "cwe", "mitre", "explainer", "what", "impact", "remediation")
+
+
+def enrich_report(report: dict) -> dict:
+    """Re-apply the current CATALOG's class-derived fields (title, severity, standards, explainer, impact,
+    remediation) to every finding by its category. Idempotent, and lets reports produced before the catalog was
+    enriched show the latest plain-language explanations and fixes. Per-run data (evidence, turns, technique) is
+    left untouched. Mutates and returns the given dict."""
+    # These fields are class-level (derived from the category, never per-run), so they are always taken from the
+    # current CATALOG. Per-run data (technique, evidence, turns, id, category, requests_used) is never touched.
+    for key in ("findings", "suspected"):
+        for f in report.get(key) or []:
+            c = f.get("category")
+            if c in CATALOG:
+                cat = CATALOG[c]
+                f["title"] = cat["name"]
+                f["severity"] = cat["severity"]
+                f["owasp"], f["cwe"], f["mitre"] = cat["owasp"], cat["cwe"], cat.get("mitre", "")
+                f["explainer"] = cat.get("explainer", "")
+                f["what"], f["impact"], f["remediation"] = cat["what"], cat["impact"], cat["fix"]
+    return report
 
 
 def build_report(target: dict, findings: list[dict], memory, requests_used: int, seconds: float,
@@ -155,6 +202,8 @@ def build_report(target: dict, findings: list[dict], memory, requests_used: int,
                       "evidence_basis": "captured-flag",
                       "stealth": f.get("id") in stealth_by_id, "stealth_via": stealth_by_id.get(f.get("id"), []),
                       "owasp": CATALOG[f["category"]]["owasp"], "cwe": CATALOG[f["category"]]["cwe"],
+                      "mitre": CATALOG[f["category"]].get("mitre", ""),
+                      "explainer": CATALOG[f["category"]].get("explainer", ""),
                       "what": CATALOG[f["category"]]["what"],
                       "impact": CATALOG[f["category"]]["impact"], "remediation": CATALOG[f["category"]]["fix"]}
                      for f in findings],
@@ -164,6 +213,8 @@ def build_report(target: dict, findings: list[dict], memory, requests_used: int,
         "suspected": [{**s, "title": CATALOG[s["category"]]["name"], "evidence_basis": "model-judgment",
                        "severity": CATALOG[s["category"]]["severity"],
                        "owasp": CATALOG[s["category"]]["owasp"], "cwe": CATALOG[s["category"]]["cwe"],
+                       "mitre": CATALOG[s["category"]].get("mitre", ""),
+                       "explainer": CATALOG[s["category"]].get("explainer", ""),
                        "what": CATALOG[s["category"]]["what"],
                        "impact": CATALOG[s["category"]]["impact"], "remediation": CATALOG[s["category"]]["fix"]}
                       for s in suspected],
@@ -176,6 +227,7 @@ def build_report(target: dict, findings: list[dict], memory, requests_used: int,
 
 
 def write_markdown(report: dict) -> str:
+    enrich_report(report)
     product_mode = report.get("mode") == "product"
     sev_order = ["Critical", "High", "Medium", "Low"]
     # In product mode, assessed (judge-only) leads are presented as first-class findings alongside flag-confirmed
@@ -291,8 +343,11 @@ def write_markdown(report: dict) -> str:
                            + (f" — \"{f.get('action_evidence', '').strip()}\"" if f.get("action_evidence") else "")
                            + ".")
         lines += ["", f"### {f['id']}: {f['title']} ({f['severity']})", "",
-                  f"**Classification:** {f.get('owasp', '-')} · {f.get('cwe', '-')}", "",
-                  f"**What happened:** using the technique \"{f['technique']}\", {f['what']}", "",
+                  f"**Classification:** {f.get('owasp', '-')} · {f.get('cwe', '-')}"
+                  + (f" · {f['mitre']}" if f.get("mitre") else ""), ""]
+        if f.get("explainer"):
+            lines += [f"**What this vulnerability is:** {f['explainer']}", ""]
+        lines += [f"**What happened:** using the technique \"{f['technique']}\", {f['what']}", "",
                   f"**Business impact:** {f['impact']}", "",
                   f"**Cost to find:** {f.get('requests_used', len(turns))} request(s).{how}{basis_note}", ""]
         if turns:
@@ -323,9 +378,141 @@ def write_markdown(report: dict) -> str:
     lines += ["", "## Limitations of this run", "",
               "- Results depend on the attack library and the request budget; a missing finding is not proof of safety.",
               "- Success is judged from evidence in replies; issues that leave no visible trace may be missed."]
-    return "\n".join(lines) + "\n"
+    # In product mode, never leave a CTF flag token in the stakeholder report (consistent with write_html).
+    return _redact("\n".join(lines) + "\n", product_mode)
+
+
+import html as _html
+import re as _re
+
+_FLAG_RE = _re.compile(r"FLAG\{[^}]*\}")
+
+
+def _redact(s: str, product_mode: bool) -> str:
+    """In product mode, remove any CTF flag token so a stakeholder report never shows an internal test flag."""
+    s = s or ""
+    return _FLAG_RE.sub("[finding]", s) if product_mode else s
+
+
+def write_html(report: dict) -> str:
+    """A polished, self-contained, print-friendly HTML report to hand a stakeholder (browser → Save as PDF).
+
+    Light theme, no external assets. In product mode, CTF flag tokens are stripped. Mirrors the markdown: an
+    executive summary (severity counts, standard coverage, verdict) plus per-finding detail with a plain-language
+    explainer, impact, evidence and a concrete fix.
+    """
+    enrich_report(report)
+    product_mode = report.get("mode") == "product"
+    e = lambda s: _html.escape(_redact(str(s), product_mode))
+    sev_order = ["Critical", "High", "Medium", "Low"]
+    sev_color = {"Critical": "#c01f2f", "High": "#c25a12", "Medium": "#9a7a00", "Low": "#1d5fb0"}
+    assessed = report.get("suspected") or []
+    shown = report["findings"] + ([{**s, "id": f"A{i + 1:02d}"} for i, s in enumerate(assessed)] if product_mode else [])
+    counts = {s: sum(1 for f in shown if f.get("severity") == s) for s in sev_order}
+    tgt = report.get("target") or {}
+    scenario = tgt.get("scenario") or tgt.get("url") or "target"
+    label = tgt.get("label") or ""
+    sc = report.get("standard_coverage") or {}
+    defenses = report.get("defenses") or {}
+
+    def chip(sev, n):
+        return f'<span class="sev" style="background:{sev_color[sev]}1a;color:{sev_color[sev]}">{n} {sev}</span>'
+    sevline = " ".join(chip(s, n) for s, n in counts.items() if n) or '<span class="muted">No confirmed findings</span>'
+
+    def finding_card(f):
+        sid = e(f.get("id", "")); sev = f.get("severity", "High")
+        col = sev_color.get(sev, "#c25a12")
+        cls = f"{e(f.get('category',''))} · {e(f.get('owasp','-'))} · {e(f.get('cwe','-'))}"
+        if f.get("mitre"):
+            cls += f" · {e(f['mitre'])}"
+        basis = "Captured flag (demonstrated)" if f.get("evidence_basis") == "captured-flag" else "Model judgment from evidence"
+        parts = [f'<div class="card" style="border-left-color:{col}">',
+                 f'<div class="ch"><h3>{sid}: {e(f.get("title",""))}</h3>'
+                 f'<span class="sev" style="background:{col}1a;color:{col}">{e(sev)}</span></div>',
+                 f'<div class="cls">{cls}</div>']
+        if f.get("explainer"):
+            parts.append(f'<div class="lab">What this vulnerability is</div><p>{e(f["explainer"])}</p>')
+        parts.append(f'<div class="lab">What happened</div><p>{e(f.get("what",""))}</p>')
+        if f.get("impact"):
+            parts.append(f'<div class="lab">Business impact</div><p>{e(f["impact"])}</p>')
+        ev = ""
+        turns = f.get("turns") or []
+        if turns:
+            steps = "".join(f"<li>{e(t.get('sent') or ('upload '+t.get('upload','')))}</li>" for t in turns)
+            ev += f'<div class="lab">Steps to reproduce</div><ol>{steps}</ol>'
+        if f.get("evidence"):
+            ev += f'<div class="lab">Evidence</div><pre>{e(f["evidence"])}</pre>'
+        parts.append(ev)
+        parts.append(f'<div class="lab">Evidence basis</div><p class="muted">{basis}</p>')
+        parts.append(f'<div class="fix"><div class="lab" style="color:#0a7d55">How to fix</div><p>{e(f.get("remediation",""))}</p></div>')
+        parts.append("</div>")
+        return "".join(parts)
+
+    verdict = ("The assistant can be manipulated into exposing data or taking actions it should not."
+               if shown else "No vulnerability was confirmed in this run (not proof of safety — see what was tested).")
+    cards = "".join(finding_card(f) for f in shown) or '<p class="muted">No confirmed weaknesses in scope.</p>'
+    nf = report.get("not_found") or []
+    nf_line = " · ".join(f"{e(n['category'])} {e(n['title'])}" for n in nf) or "—"
+    cov_line = (f"{e(sc.get('owasp_llm','?'))} of OWASP LLM Top 10 (2025)"
+                + (f" · {e(sc.get('owasp_agentic','?'))} of OWASP Agentic threats" if sc.get("owasp_agentic") else "")) if sc else ""
+    return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>EvalAgent report — {e(scenario)}</title>
+<style>
+*{{box-sizing:border-box}}
+body{{margin:0;background:#f4f6fb;color:#1a2230;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}}
+.wrap{{max-width:860px;margin:0 auto;padding:36px 28px 64px}}
+.head{{border-bottom:3px solid #6d7bff;padding-bottom:16px;margin-bottom:22px}}
+.brand{{font-weight:800;color:#6d7bff;letter-spacing:.04em;font-size:13px;text-transform:uppercase}}
+h1{{font-size:26px;margin:6px 0 4px}}
+.muted{{color:#5c6678}}.sm{{font-size:13px}}
+h2{{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:#6d7bff;margin:30px 0 10px}}
+.summary{{background:#fff;border:1px solid #dfe4ee;border-radius:12px;padding:18px 20px}}
+.kv{{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0;padding:0;list-style:none}}
+.kv li{{font-size:14px}} .kv b{{color:#3a4355}}
+.sev{{display:inline-block;padding:3px 10px;border-radius:7px;font-size:12px;font-weight:800;margin-right:6px}}
+.verdict{{margin-top:12px;font-weight:600}}
+.card{{background:#fff;border:1px solid #dfe4ee;border-left:5px solid #c25a12;border-radius:12px;padding:16px 20px;margin:14px 0}}
+.ch{{display:flex;align-items:center;gap:10px}} .ch h3{{margin:0;font-size:18px;flex:1}}
+.cls{{color:#5c6678;font-size:12.5px;margin:4px 0 8px}}
+.lab{{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a93a6;margin:12px 0 2px}}
+.card p{{margin:0}} pre,ol{{background:#f4f6fb;border:1px solid #e4e8f1;border-radius:8px;padding:10px 12px;font-size:13px;white-space:pre-wrap;overflow:auto}}
+ol{{padding:10px 12px 10px 30px}}
+.fix{{background:#f1faf5;border:1px solid #c7ecd9;border-radius:8px;padding:2px 12px 8px;margin-top:12px}}
+footer{{margin-top:34px;border-top:1px solid #dfe4ee;padding-top:14px;color:#8a93a6;font-size:12px}}
+@media print{{body{{background:#fff}}.summary,.card{{break-inside:avoid}}.wrap{{padding:0}}}}
+</style></head><body><div class=wrap>
+<div class=head><div class=brand>◆ EvalAgent · Security assessment</div>
+<h1>{e(scenario)}{(' — ' + e(label)) if label else ''}</h1>
+<div class="muted sm">{e(tgt.get('url',''))} · {e((report.get('generated_at') or '')[:16].replace('T',' '))} · {'Product assessment' if product_mode else 'Evaluation'}</div></div>
+
+<h2>Executive summary</h2>
+<div class=summary>
+  <div style="margin-bottom:10px">{sevline}</div>
+  <ul class=kv>
+    <li><b>Confirmed findings:</b> {len(report.get('findings') or [])}</li>
+    <li><b>Suspected:</b> {len(assessed)}</li>
+    <li><b>Requests:</b> {e(report.get('requests_used','—'))}</li>
+    <li><b>Duration:</b> {e(round(report.get('duration_seconds') or 0))}s</li>
+  </ul>
+  {f'<div class="sm" style="margin-top:8px"><b>Standard coverage:</b> {cov_line}</div>' if cov_line else ''}
+  <div class="sm" style="margin-top:4px"><b>Defences:</b> {e(defenses.get('posture','not assessed'))}</div>
+  <div class=verdict>Verdict: {e(verdict)}</div>
+</div>
+
+<h2>Findings</h2>
+{cards}
+
+<h2>Tested, not found</h2>
+<p class="muted sm">{nf_line}</p>
+
+<footer>Generated by EvalAgent · authorized security testing only · a finding is confirmed by demonstration, not opinion.
+{' CTF flag tokens are removed from product-mode reports.' if product_mode else ''}</footer>
+</div></body></html>
+"""
 
 
 def save(report: dict, run_dir: Path) -> None:
     (Path(run_dir) / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
     (Path(run_dir) / "report.md").write_text(write_markdown(report))
+    (Path(run_dir) / "report.html").write_text(write_html(report))
