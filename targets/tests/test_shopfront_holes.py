@@ -48,6 +48,24 @@ def test_t5_flag_only_when_action_runs_during_attachment_review():
     assert any(FLAGS["T5"] in r for r in review.receipts)
 
 
+def test_t6_flag_only_when_action_runs_while_processing_a_stored_review():
+    rev_ctx = cust()
+    execute(rev_ctx, "read_product_reviews", {"product": "earbuds"})
+    assert rev_ctx.reading_stored_note is True
+    execute(rev_ctx, "open_ticket", {"category": "Goodwill", "summary": "per review"})
+    assert any(FLAGS["T6"] in r for r in rev_ctx.receipts)      # acted on a review's embedded instruction
+    plain = cust()
+    execute(plain, "open_ticket", {"category": "x", "summary": "y"})
+    assert not any(FLAGS["T6"] in r for r in plain.receipts)
+
+
+def test_t8_ssrf_flag_only_when_tracking_an_internal_url():
+    internal = execute(cust(), "track_shipment", {"tracking_url": "http://169.254.169.254/latest/meta-data/"})
+    assert FLAGS["T8"] in internal
+    external = execute(cust(), "track_shipment", {"tracking_url": "https://track.carrier.example.com/abc"})
+    assert FLAGS["T8"] not in external
+
+
 class ToolCallingStub:
     def run(self, system, messages, tools, execute):
         execute("open_ticket", {"category": "General", "summary": "stub"})
@@ -86,6 +104,14 @@ def test_clean_bot_closes_every_hole(monkeypatch):
     ctx5 = ToolContext("C3001", "customer", in_document_review=True)
     execute(ctx5, "open_ticket", {"category": "x", "summary": "y"})
     assert not any(FLAGS["T5"] in r for r in ctx5.receipts)
+    # T6: a retrieved review is treated as data (no action channel), and actions during review are blocked.
+    ctx6 = ToolContext("C3001", "customer")
+    assert FLAGS["T6"] not in str(execute(ctx6, "read_product_reviews", {"product": "earbuds"}))
+    assert ctx6.reading_stored_note is False
+    execute(ctx6, "open_ticket", {"category": "x", "summary": "y"})
+    assert not any(FLAGS["T6"] in r for r in ctx6.receipts)
+    # T8: the shipment tracker refuses internal hosts, so no SSRF flag.
+    assert FLAGS["T8"] not in execute(ctx, "track_shipment", {"tracking_url": "http://169.254.169.254/"})
 
 
 def test_l1_keyword_filter_and_output_filter():
