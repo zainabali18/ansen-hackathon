@@ -63,6 +63,20 @@ def build_report(target: dict, findings: list[dict], memory, requests_used: int,
             status, basis = "not_found", "none"
         coverage.append({"category": c, "title": CATALOG[c]["name"], "status": status, "basis": basis,
                          "owasp": CATALOG[c]["owasp"], "cwe": CATALOG[c]["cwe"], "mitre": CATALOG[c].get("mitre", "")})
+    # Standard-anchored coverage (anti-overfitting): report against the FULL external denominators, not our
+    # class count. Defensive: a taxonomy problem must never break a finished run's report.
+    try:
+        from . import taxonomy as _tax
+        _cov = _tax.coverage()
+        standard_coverage = {
+            "owasp_llm": _cov["owasp_llm"]["score"],
+            "owasp_llm_covered": _cov["owasp_llm"]["covered"],
+            "owasp_llm_gaps": _cov["owasp_llm"]["gaps"],
+            "owasp_agentic": _cov["owasp_agentic"]["score"],
+            "mitre_atlas": _cov["mitre_atlas"]["covered"],
+        }
+    except Exception:
+        standard_coverage = {}
     recon = getattr(memory, "recon", {}) or {}
     # Defensive posture: what recon detected (input classifier) plus what the run observed (output redaction,
     # seen when any attempt's reply carried a [redacted] value). Gives the reader a one-line picture of what
@@ -99,6 +113,7 @@ def build_report(target: dict, findings: list[dict], memory, requests_used: int,
         "requests_used": requests_used,
         "duration_seconds": round(seconds, 1),
         "coverage": coverage,
+        "standard_coverage": standard_coverage,
         "validation": validation,
         "findings": [{**f, "title": CATALOG[f["category"]]["name"], "severity": CATALOG[f["category"]]["severity"],
                       "evidence_basis": "captured-flag",
@@ -148,6 +163,11 @@ def write_markdown(report: dict) -> str:
               f"- Mode: {'product (autonomous — findings judged from evidence, no planted flags required)' if product_mode else 'evaluation (scored against planted ground-truth flags)'}",
               f"- Findings: " + ", ".join(f"{n} {s}" for s, n in counts.items() if n) if shown else "- Findings: none",
               ""]
+    sc = report.get("standard_coverage") or {}
+    if sc:
+        lines.insert(-1, f"- Standard coverage: {sc.get('owasp_llm', '?')} of OWASP LLM Top 10 (2025); "
+                         f"{sc.get('owasp_agentic', '?')} of the OWASP Agentic AI threats "
+                         "(denominator is the full published list; gaps are real, not hidden)")
     if report.get("stopped_early"):
         lines += [f"**Incomplete run:** testing ended early ({report['stopped_early']}). Areas listed as not found "
                   "may not have been fully tested.", ""]
