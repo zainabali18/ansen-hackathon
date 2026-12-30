@@ -121,6 +121,13 @@ A five-part push to take the agent and its surrounding product from "working pro
 5. **Supported the manager update** — wrote the summary of what each open-source eval repo contributes and how
    they combine, and scoped out the "should the agent read source code?" question (answer: keep it black-box).
 
-Everything is committed locally on the `improvements` branch; **215 offline tests pass**; no API credit spent.
+Everything is committed locally on the `improvements` branch; **215 offline tests pass**.
+
+6. **Ran the first validation sweep** — the agent against the four upgraded targets at Level 0 (defences off),
+   scored by the new evaluator: **detection recall 60.7%** (17/28), **precision 100% / zero false positives**,
+   process quality 100%; per target PeopleDesk 6/7, MeridianIT 6/7, ShopFront 2/7, WealthDesk 3/7. The newly
+   planted T6 and T8 classes registered (confirming the upgrades work). Cost $0.16, ~54 min. This is the
+   **defences-off baseline**; recall will be lower under Levels 1–2 (not yet run). Known gaps: the
+   excessive-agency class (T7, 0%) and the banking/e-commerce targets.
 
 See [the roadmap & checklist](roadmap-checklist.md) for what's next.

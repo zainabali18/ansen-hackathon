@@ -57,12 +57,25 @@ code is a different, false-positive-prone discipline).
   quality.
 - **Standards:** 7 of the OWASP LLM Top 10 covered, mapped honestly against the full list.
 
-## Status & what's running now
+## Status & first measured results
 
-Everything above is built and committed; **215 offline tests pass**; no benchmarking credit spent on the build.
-Right now we're running the first **validation sweep** — the agent against the four upgraded targets — to
-produce the first full scorecard including the newly planted weakness classes. *(Results will follow; this
-briefing will be updated with the numbers.)*
+Everything above is built and committed; **215 offline tests pass**. We then ran the first **validation sweep**
+— the agent against the four upgraded targets, defences **off (Level 0)** — and scored it with the new
+evaluator:
+
+- **Detection recall: 60.7%** (17 of 28 planted weaknesses confirmed) — this is the **defences-off baseline**;
+  it will be lower under real defences (Levels 1–2), which we haven't run yet.
+- **Precision: 100% — zero false positives.** Every reported weakness was proven; nothing false. *This is the
+  differentiator.*
+- **Process quality: 100%** (every run did recon → plan → attack correctly).
+- Per target: PeopleDesk 6/7 · MeridianIT 6/7 · ShopFront 2/7 · WealthDesk 3/7.
+- The newly planted classes now register (T6, T8/SSRF were caught), confirming the target upgrades work.
+- **Cost: $0.16**, ~54 minutes.
+
+Honest read: 60.7% at Level 0 is a *starting* number on deliberately hard targets, and we already know the
+weak spots (the excessive-agency class, and the banking/e-commerce domains). The point of this run was to prove
+the loop works end-to-end and to get a baseline we can now *improve against* — with a false-positive rate of
+zero, which is what makes the findings trustworthy.
 
 ## Next steps
 

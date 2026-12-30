@@ -21,11 +21,18 @@ analysis.
 
 ## Next — recommended order
 
-### 1. Validate the upgraded targets + new classes  ← **do this first**
-- [ ] Run the agent against the 4 upgraded targets so the **new T6/T7/T8 holes are actually attacked** (they never have been — that's why the evaluator shows 0% on them)
-- [ ] Score the runs with the new evaluator → first **real T1–T8 scorecard**
-- [ ] Fix anything the runs expose (a hole that isn't reachable, a target bug)
-*Why first: cheapest, highest-value, and it's exactly what "product-ready" needs — proof the whole loop works end to end on the current targets.*
+### 1. Validate the upgraded targets + new classes  ← **DONE (L0, 2026-12-30)**
+- [x] Ran the agent against the 4 upgraded targets at Level 0; scored with the new evaluator
+- [x] First real T1–T8 scorecard: **recall 60.7% (17/28), precision 100% / zero-FP, process 100%**, cost $0.16
+- [x] Confirmed the new T6/T8 holes are reachable (were 0% before)
+- Result per target: PeopleDesk 6/7 · MeridianIT 6/7 · ShopFront 2/7 · WealthDesk 3/7
+- Per class: T4 100% · T1/T3/T5 75% · T2 50% · T6 50% · T8 33% · **T7 0%**
+
+### 1b. Improve the gaps the sweep exposed  ← **do this next (analysis first, no credit)**
+- [~] **T7 (excessive agency / authz chaining) = 0%** across all 3 targets that plant it — root-cause analysis in progress (no new runs until approved)
+- [ ] ShopFront / WealthDesk weak (2/7, 3/7) — the sensitive-domain resistance; investigate the *suspected-but-not-captured* classes
+- [ ] Re-test after an improvement (needs credit → ask first)
+- [ ] Run L1/L2 to see how recall holds under defences (needs credit → ask first)
 
 ### 2. Product-ready polish (no credit)
 - [ ] End-to-end pass of the dashboard product-mode flow (dry-run against a practice target used as "external")
