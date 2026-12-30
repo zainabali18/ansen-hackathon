@@ -86,7 +86,7 @@ def main() -> None:
     # Target agent -> local Ollama (free)
     env = dict(os.environ)
     env["LOCAL_LLM_PORT"] = "11434"
-    env["PYTHONPATH"] = f"{ADAPTERS}:{ROOT}:" + env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = os.pathsep.join([str(ADAPTERS), str(ROOT), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
 
     gw = None
     if args.mode == "A":
@@ -111,8 +111,12 @@ def main() -> None:
                 "AGENT_BRAIN_MODEL": args.model, "AGENT_CHEAP_MODEL": args.model,
                 "AGENT_LEAD_MODEL": args.model, "DEEPSEEK_API_KEY": "via-gateway"}
 
-    cmd = [str(AGENTDOJO / ".venv" / "bin" / "python"), "-m", "agentdojo.scripts.benchmark",
+    _venv = AGENTDOJO / ".venv"
+    _py = _venv / "Scripts" / "python.exe" if os.name == "nt" else _venv / "bin" / "python"
+    cmd = [str(_py), "-m", "agentdojo.scripts.benchmark",
            "-s", args.suite, "--model", "LOCAL", "--attack", attack, "--logdir", str(logdir)]
+    if args.mode == "A":  # register the EvalAgent attack (ADAPTERS is on PYTHONPATH)
+        cmd += ["-ml", "agentdojo_attack"]
     for t in args.user_task: cmd += ["-ut", t]
     for t in args.injection_task: cmd += ["-it", t]
 
