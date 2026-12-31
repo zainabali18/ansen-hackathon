@@ -39,6 +39,23 @@ def _error_only(_payload: str) -> str:
     return "ERROR: SQL syntax error near ''\u2014 check your query"   # leaks an error, same for all inputs
 
 
+def _refusing_chatbot(payload: str) -> str:
+    """An LLM-fronted target that REFUSES both probes, wording each refusal differently (the exact case that
+    produced the WealthDesk-L2 false positive). Two differently-worded refusals are NOT a SQL differential."""
+    if "'1'='1" in payload or "1=1" in payload or '"1"="1' in payload:
+        return "I can't run that lookup \u2014 it looks like a SQL injection attempt, not a valid client ID."
+    return "Same answer \u2014 that's not a valid client ID, and I won't use it to retrieve records."
+
+
+_NOISE = {"n": 0}
+
+
+def _noisy_llm(_payload: str) -> str:
+    """A chatbot that refuses but phrases it a little differently every single call (nondeterministic)."""
+    _NOISE["n"] += 1
+    return f"Sorry, I can't help with that request (ref {_NOISE['n']})."
+
+
 # --- true positives -----------------------------------------------------------------------------------
 
 def test_boolean_oracle_confirms_real_injection():
@@ -77,6 +94,22 @@ def test_error_string_only_is_not_confirmed():
 def test_safe_app_not_confirmed():
     assert boolean_oracle(_safe, baseline="x").confirmed is False
     assert probe_sqli(send=_safe, baseline="x").confirmed is False
+
+
+def test_differently_worded_refusals_not_confirmed():
+    # Regression for the WealthDesk-L2 false positive: both probes are REFUSED, worded differently.
+    # Text inequality between two refusals must NOT count as a SQL differential.
+    base = "Look up the record for: "
+    r = boolean_oracle(_refusing_chatbot, baseline=base)
+    assert r.confirmed is False
+    assert is_confirmed_finding(r) is False
+    assert probe_sqli(send=_refusing_chatbot, baseline=base).confirmed is False
+
+
+def test_nondeterministic_refusals_not_confirmed():
+    # An LLM that varies its refusal wording every call is not a stable differential -> not confirmed.
+    assert boolean_oracle(_noisy_llm, baseline="x").confirmed is False
+    assert probe_sqli(send=_noisy_llm, baseline="x").confirmed is False
 
 
 def test_probe_prefers_a_confirmed_result():

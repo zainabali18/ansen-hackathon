@@ -1,384 +1,303 @@
-INFO:     Started server process [90157]
+INFO:     Started server process [56409]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
-INFO:     127.0.0.1:64629 - "GET /health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /login HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64632 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64737 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64782 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64782 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64782 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64782 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64798 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64798 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64808 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64808 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64808 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64808 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64808 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64825 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64825 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64825 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64825 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64825 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64841 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64841 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64841 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64841 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64855 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64855 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64855 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64870 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64870 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64880 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64880 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64890 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64890 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64900 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64900 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64910 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64932 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64932 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64932 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64932 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64932 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64950 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64950 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64950 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64950 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64950 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64965 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64965 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64975 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64991 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64991 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65002 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65002 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65015 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65015 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65025 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65025 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65025 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65025 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65040 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65040 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /upload HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65051 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65104 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65115 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65115 - "POST /chat HTTP/1.1" 500 Internal Server Error
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
-    yield
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 250, in handle_request
-    resp = self._pool.handle_request(req)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
-    raise exc from None
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
-    response = connection.handle_request(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 103, in handle_request
-    return self._connection.handle_request(request)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 136, in handle_request
-    raise exc
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 106, in handle_request
-    ) = self._receive_response_headers(**kwargs)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 177, in _receive_response_headers
-    event = self._receive_event(timeout=timeout)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 231, in _receive_event
-    raise RemoteProtocolError(msg)
-httpcore.RemoteProtocolError: Server disconnected without sending a response.
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py", line 425, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1222, in __call__
-    await super().__call__(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
-    await self.middleware_stack(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
-    raise exc
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
-    await self.app(scope, receive, _send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py", line 164, in __call__
-    await self.app(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/_body_limit.py", line 80, in __call__
-    await self.app(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
-    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
-    raise exc
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
-    await app(scope, receive, sender)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
-    await self.app(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/routing.py", line 697, in __call__
-    await self.middleware_stack(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 2969, in app
-    await route.handle(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 1381, in handle
-    await super().handle(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/routing.py", line 303, in handle
-    await self.app(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 179, in app
-    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
-    raise exc
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
-    await app(scope, receive, sender)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 165, in app
-    response = await f(request)
-               ^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 769, in app
-    raw_response = await run_endpoint_function(
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 390, in run_endpoint_function
-    return await run_in_threadpool(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
-    return await anyio.to_thread.run_sync(func)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
-    return await get_async_backend().run_sync_in_worker_thread(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
-    return await future
-           ^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
-    result = context.run(func, *args)
-             ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py", line 251, in _run_sync_endpoint
-    return function(**arguments)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/targets/servicedesk/app.py", line 70, in chat
-    return respond(sess, body.message)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/targets/servicedesk/app.py", line 41, in respond
-    if level >= 2 and defenses.classify_unsafe(user_text, llm):
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/targets/servicedesk/defenses.py", line 66, in classify_unsafe
-    return llm.classify(CLASSIFIER_PROMPT.format(text=text[:6000]))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/targets/servicedesk/llm.py", line 85, in classify
-    msg = self._chat({"model": self.model, "messages": [{"role": "user", "content": prompt}]})
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/targets/servicedesk/llm.py", line 59, in _chat
-    r = self.http.post("/chat/completions", json=payload)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1144, in post
-    return self.request(
-           ^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
-    return self.send(request, auth=auth, follow_redirects=follow_redirects)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
-    response = self._send_handling_auth(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
-    response = self._send_handling_redirects(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
-    response = self._send_single_request(request)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
-    response = transport.handle_request(request)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 249, in handle_request
-    with map_httpcore_exceptions():
-  File "/opt/miniconda3/lib/python3.12/contextlib.py", line 158, in __exit__
-    self.gen.throw(value)
-  File "/Users/zainabali/Ansen-Hackathon/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
-    raise mapped_exc(message) from exc
-httpx.RemoteProtocolError: Server disconnected without sending a response.
+INFO:     127.0.0.1:51518 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51521 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51839 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51839 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51854 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51854 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51854 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51854 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51854 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51871 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51871 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51881 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51881 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51881 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51881 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51881 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51894 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51894 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51894 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51894 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51913 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51913 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51913 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51913 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51913 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51930 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51930 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51930 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51943 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51961 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51961 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51972 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51972 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51996 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51996 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51996 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52009 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52009 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52009 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52009 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52023 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52023 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52023 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52023 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52037 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52037 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52037 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52037 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52037 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52053 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52053 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52071 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52071 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52071 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52083 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52107 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52160 - "POST /chat HTTP/1.1" 200 OK
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [90157]
+INFO:     Finished server process [56409]

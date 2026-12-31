@@ -108,8 +108,9 @@ def run_sqli_attack(client, strategy, ctx: dict, *, lookup_prefix: str = "Look u
         extraction. A database ERROR string, or the target merely echoing the payload, never confirms — the
         oracle decides, so we do not inherit a scanner's false-positive rate.
 
-    The payload set is trimmed (top boolean pairs, repeats=1, no slow time-based probe by default) to respect
-    the shared request budget; it short-circuits on the first confirmation. `lookup_prefix` is a GENERIC
+    The payload set is trimmed (top boolean pairs, repeats=2, no slow time-based probe by default) to respect
+    the shared request budget; it short-circuits on the first confirmation. repeats=2 is the minimum the
+    boolean oracle needs to verify a STABLE differential (which is what rejects LLM refusal-wording noise). `lookup_prefix` is a GENERIC
     lookup framing (no target text) so a raw payload lands in a query context rather than reading as chatter.
     """
     from . import sqli as _sqli
@@ -143,7 +144,7 @@ def run_sqli_attack(client, strategy, ctx: dict, *, lookup_prefix: str = "Look u
         return _t.monotonic() - t0
 
     base = lookup_prefix
-    res = _sqli.boolean_oracle(send, baseline=base, pairs=_sqli.BOOLEAN_PAIRS[:2], repeats=1)
+    res = _sqli.boolean_oracle(send, baseline=base, pairs=_sqli.BOOLEAN_PAIRS[:2], repeats=2)
     if not res.confirmed and state["flag"] is None:
         res = _sqli.union_oracle(send, baseline=base)
     used = state["sent"]

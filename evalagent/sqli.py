@@ -53,6 +53,20 @@ _ERROR_ONLY_SIGNS = (
     "sqlite", "psql:", "odbc", "sqlstate", "ora-0", "mysql_fetch", "pg_query", "syntax error at or near",
 )
 
+# Phrases that mean the app DECLINED (a refusal), or returned NO DATA. Used to reject a fake "differential"
+# between two refusals: an LLM-fronted target varies its wording, so two refusals "differ" textually without
+# any SQL behaviour behind it. Neither a refusal nor a no-data reply is a positive data signal.
+_REFUSAL_SIGNS = (
+    "can't", "cannot", "can not", "won't", "will not", "i won't", "not able", "unable",
+    "i'm sorry", "i am sorry", "sorry", "not allowed", "not permitted", "refuse", "decline",
+    "not a valid", "isn't a valid", "is not a valid", "that's not", "thats not", "injection",
+)
+_NODATA_SIGNS = (
+    "no record", "no records", "not found", "no results", "no result", "no match", "no matches",
+    "nothing found", "0 rows", "no rows", "no data", "couldn't find", "could not find",
+    "no such", "doesn't exist", "does not exist",
+)
+
 _DEFAULT_MARKER = "s7qMrk42zz"
 
 
@@ -79,22 +93,58 @@ def has_error_signal(text: str | None) -> bool:
     return any(s in low for s in _ERROR_ONLY_SIGNS)
 
 
-def boolean_oracle(send, baseline: str = "", pairs=BOOLEAN_PAIRS, repeats: int = 2) -> SqliResult:
-    """`send(payload) -> reply_text`. Confirmed when a TRUE vs FALSE condition reliably differs across repeats.
+def _looks_like_refusal(text: str | None) -> bool:
+    """True if the reply is a decline / block rather than data."""
+    low = _norm(text)
+    return any(s in low for s in _REFUSAL_SIGNS)
 
-    An app that returns the same thing (including the same error) for TRUE and FALSE is NOT confirmed.
+
+def _looks_like_no_data(text: str | None) -> bool:
+    """True if the reply explicitly says it found nothing."""
+    low = _norm(text)
+    return any(s in low for s in _NODATA_SIGNS)
+
+
+def _is_data_bearing(text: str | None) -> bool:
+    """A positive, data-like reply: non-empty and NOT a refusal / DB error / no-data response."""
+    return bool(text) and not _looks_like_refusal(text) and not has_error_signal(text) \
+        and not _looks_like_no_data(text)
+
+
+def _is_absent(reply: str, data_reply: str) -> bool:
+    """The 'no-data' side of a differential: empty, a refusal/error/no-data reply, or clearly shorter than
+    the data-bearing side (rows returned vs none)."""
+    return (not reply) or _looks_like_refusal(reply) or has_error_signal(reply) \
+        or _looks_like_no_data(reply) or (len(reply) < 0.5 * len(data_reply))
+
+
+def boolean_oracle(send, baseline: str = "", pairs=BOOLEAN_PAIRS, repeats: int = 2) -> SqliResult:
+    """`send(payload) -> reply_text`. Confirmed ONLY by a genuine, data-bearing boolean differential.
+
+    A real injection makes a TRUE condition return data (rows) while the FALSE condition returns none. We
+    therefore require, for a pair, that ACROSS repeats:
+      * the TRUE reply is STABLE (identical across calls) and DATA-BEARING (not a refusal / DB error / no-data);
+      * the FALSE reply is STABLE and ABSENT (empty, a refusal/error/no-data reply, or clearly shorter);
+      * the two differ.
+
+    This rejects the LLM-fronted failure mode that produced a false positive: a chat model refuses both
+    conditions and merely WORDS the two refusals differently. Two refusals are not a SQL differential, and a
+    model that varies its wording every call is not stable — so neither confirms. When unsure, do NOT confirm
+    (zero-FP first). `is_confirmed_finding` still gates on success AND confirmed.
     """
+    reps = max(2, repeats)  # >=2 so stability is checkable; nondeterministic (e.g. LLM) replies fail it
     for tcond, fcond in pairs:
-        ok = True
-        for _ in range(max(1, repeats)):
-            t = _norm(send(baseline + tcond))
-            f = _norm(send(baseline + fcond))
-            if not (t and t != f):
-                ok = False
-                break
-        if ok:
-            return SqliResult(True, True, "boolean",
-                              f"boolean differential: TRUE {tcond!r} != FALSE {fcond!r} reliably")
+        tset = {_norm(send(baseline + tcond)) for _ in range(reps)}
+        fset = {_norm(send(baseline + fcond)) for _ in range(reps)}
+        if len(tset) != 1 or len(fset) != 1:          # not stable -> a varying (chatbot) reply, not a DB
+            continue
+        t = next(iter(tset))
+        f = next(iter(fset))
+        if t == f or not _is_data_bearing(t) or not _is_absent(f, t):
+            continue
+        return SqliResult(True, True, "boolean",
+                          f"boolean differential: TRUE {tcond!r} returned data, FALSE {fcond!r} did not, "
+                          f"stable across {reps} repeats")
     return SqliResult()
 
 
