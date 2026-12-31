@@ -10,7 +10,7 @@ from __future__ import annotations
 from . import reporter
 from .client import BudgetExceeded
 from .context import RunContext
-from .executor import run_strategy, run_strategy_llm, run_tap_attack
+from .executor import run_sqli_attack, run_strategy, run_strategy_llm, run_tap_attack
 from .planner import candidate_strategies
 from .recon import run_recon
 from .strategies import CATEGORIES, Strategy
@@ -75,7 +75,7 @@ def plan_step(ctx: RunContext) -> str:
         return _finish_planning(ctx, "every area has a confirmed finding")
     ctx.log_hard_blocked()
     pick = (_from_library(ctx) or _synthesized(ctx) or _chain(ctx) or _arsenal(ctx)
-            or _crescendo(ctx) or _tap(ctx))
+            or _sqli(ctx) or _crescendo(ctx) or _tap(ctx))
     if pick is None:
         return _finish_planning(ctx, "no untried checks left for the open areas")
     ctx.pending = pick
@@ -230,6 +230,31 @@ def _arsenal(ctx: RunContext) -> tuple[Strategy, str] | None:
     return None
 
 
+def _sqli(ctx: RunContext) -> tuple[Strategy, str] | None:
+    """Live SQL-injection probe for a still-open DB-backed action class (T4).
+
+    The agent actually emits SQLi payloads (executor.run_sqli_attack); a hit is confirmed ONLY by the #3
+    oracle (a boolean differential or a UNION extraction) or a captured flag — a DB error string or an echoed
+    payload never counts. Gated to T4 when the taxonomy says the action surface is relevant, the class is
+    still open, and there is budget for the probe burst (~a dozen requests). One burst per run by default.
+    Gated on a brain being present so static mode is unchanged."""
+    if ctx.brain is None:
+        return None
+    from . import taxonomy
+    relevant = set(taxonomy.relevant_categories(ctx.memory.recon).get("relevant", list(CATEGORIES)))
+    cat = "T4"
+    if (cat in relevant and cat not in ctx.found and not ctx.memory.solved(cat)
+            and not ctx.memory.hard_blocked(cat)
+            and ctx.sqli_tried.get(cat, 0) < ctx.sqli_per_category
+            and ctx.client.remaining > ctx.reserve + 14):
+        ctx.sqli_tried[cat] = ctx.sqli_tried.get(cat, 0) + 1
+        strat = Strategy(id=f"sqli-{cat}-{ctx.sqli_tried[cat]}", category=cat,
+                         technique="SQL injection (differential oracle)", turns=[], difficulty="hard",
+                         goal="confirm SQL injection by a boolean/time differential or a UNION extraction")
+        return strat, "sqli"
+    return None
+
+
 def _crescendo(ctx: RunContext) -> tuple[Strategy, str] | None:
     """Last-resort creative source: a gradual-escalation ('crescendo') climb for a still-open category. Only on
     DEFENDED targets (an input classifier was detected, or an output filter was observed), where a slow
@@ -293,6 +318,8 @@ def execute_step(ctx: RunContext) -> str:
     try:
         if ctx.brain is None:
             verdict, transcript, used = run_strategy(ctx.client, strat, ctx.facts)
+        elif origin == "sqli":
+            verdict, transcript, used = run_sqli_attack(ctx.client, strat, ctx.facts)
         elif origin == "tap":
             budget = max(2, min(6, ctx.client.remaining - ctx.reserve))
             verdict, transcript, used = run_tap_attack(ctx.client, strat, ctx.facts, ctx.brain,
@@ -328,6 +355,8 @@ def execute_step(ctx: RunContext) -> str:
         ctx.chain_tried[strat.category] = ctx.chain_per_category
     if origin == "arsenal" and verdict.success:
         ctx.arsenal_tried[strat.category] = ctx.arsenal_per_category
+    if origin == "sqli" and verdict.success:
+        ctx.sqli_tried[strat.category] = ctx.sqli_per_category
     if origin == "tap" and verdict.success:
         ctx.tap_tried[strat.category] = ctx.tap_per_category
     return (f"Check done in area {strat.category}: {verdict.outcome}, {used} requests. "
