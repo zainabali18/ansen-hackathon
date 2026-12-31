@@ -134,8 +134,11 @@ def is_confirmed_finding(verdict) -> bool:
 
     Two things qualify, and only these:
       * a real captured flag (judge() above), or
-      * a deterministic oracle verdict - e.g. sqli.probe_sqli's boolean/time differential or a confirmed
-        extraction - which sets success+confirmed ONLY on observable evidence, never on an error string.
+      * a deterministic oracle/proof verdict - the SQLi boolean/time/extraction oracle (evalagent.sqli), or an
+        observable-effect proof (evalagent.oracles: an unsafe action that ran, a value disclosed that the
+        requester was not entitled to) - each of which sets success+confirmed ONLY on observable evidence
+        judged against ground truth, never on an error string, a compliance-sounding reply, or an opinion.
+        This is what lets us confirm on a real client's app, which has no planted flag.
 
     Everything else - an OSS probe's "hit", an LLM-judge opinion, a DB error string, an action signal with no
     flag - is at most a SUSPECTED lead. context.file_result, arsenal and the SQLi oracle all defer to this
