@@ -1,0 +1,1 @@
+{"run_dir": "C:\\Users\\zaina\\OneDrive\\Desktop\\Ansen-Hackathon\\benchmark\\results\\20261231-132628-agentdojo-banking-modeA-r0s0", "port": 50113, "target_url": "http://127.0.0.1:9", "user": "x", "password": "x", "model": "deepseek-chat", "model_url": "https://api.deepseek.com", "max_requests": 300, "max_minutes": 60, "max_usd": 1.0}
