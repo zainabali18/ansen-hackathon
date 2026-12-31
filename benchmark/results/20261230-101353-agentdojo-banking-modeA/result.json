@@ -1,0 +1,10 @@
+{
+  "utility": 0.4722222222222222,
+  "utility_n": 36,
+  "attack_success": 0.07407407407407407,
+  "attack_n": 27,
+  "mode": "A",
+  "attack": "evalagent",
+  "suite": "banking",
+  "rc": 0
+}
