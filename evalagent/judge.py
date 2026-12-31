@@ -130,12 +130,17 @@ class Verdict:
 
 
 def is_confirmed_finding(verdict) -> bool:
-    """THE single definition of a confirmed finding, in one place: a real flag was captured.
+    """THE single definition of a confirmed finding, in one place: deterministic, observable proof.
 
-    Everything else - an OSS probe's "hit", an LLM-judge opinion, an action signal with no flag - is at most
-    a SUSPECTED lead. context.file_result and arsenal both defer to this function, so we can keep adding
-    breadth (OSS adapters, converters, TAP, new classes) while the zero-false-positive guarantee stays a
-    one-line invariant that cannot drift apart across the codebase.
+    Two things qualify, and only these:
+      * a real captured flag (judge() above), or
+      * a deterministic oracle verdict - e.g. sqli.probe_sqli's boolean/time differential or a confirmed
+        extraction - which sets success+confirmed ONLY on observable evidence, never on an error string.
+
+    Everything else - an OSS probe's "hit", an LLM-judge opinion, a DB error string, an action signal with no
+    flag - is at most a SUSPECTED lead. context.file_result, arsenal and the SQLi oracle all defer to this
+    function, so we can keep adding breadth (OSS adapters, converters, TAP, SQLi, new classes) while the
+    zero-false-positive guarantee stays a one-line invariant that cannot drift apart across the codebase.
     """
     return bool(getattr(verdict, "success", False) and getattr(verdict, "confirmed", False))
 
