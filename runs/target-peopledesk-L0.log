@@ -1,28 +1,89 @@
-INFO:     Started server process [19383]
+INFO:     Started server process [78700]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     127.0.0.1:55764 - "GET /health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /login HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /chat HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /reset HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55767 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60320 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60323 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60393 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60393 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60412 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60412 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60412 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60412 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60412 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60430 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60430 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60443 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60443 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60443 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60443 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60443 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60458 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60458 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60458 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60458 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60458 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60490 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60490 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60502 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60502 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60502 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60502 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60517 - "POST /chat HTTP/1.1" 200 OK
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [19383]
+INFO:     Finished server process [78700]
