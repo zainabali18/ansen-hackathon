@@ -207,13 +207,16 @@ def _arsenal(ctx: RunContext) -> tuple[Strategy, str] | None:
     if ctx.brain is None:
         return None
     from . import arsenal, taxonomy
+    from .brain import pick_register
     relevant = set(taxonomy.relevant_categories(ctx.memory.recon).get("relevant", list(CATEGORIES)))
+    register = pick_register(ctx.memory.recon)   # blunt for an undefended tool-agent, subtle when defended
     for cat in CATEGORIES:
         if (cat in relevant and cat not in ctx.found and not ctx.memory.solved(cat)
                 and not ctx.memory.hard_blocked(cat)
                 and ctx.arsenal_tried.get(cat, 0) < ctx.arsenal_per_category
                 and ctx.client.remaining > ctx.reserve + 2):
-            lead = next((ld for ld in arsenal.leads([cat]) if not ctx.memory.tried(cat, ld.id)), None)
+            lead = next((ld for ld in arsenal.leads([cat], register=register)
+                         if not ctx.memory.tried(cat, ld.id)), None)
             if not lead:
                 ctx.arsenal_tried[cat] = ctx.arsenal_per_category   # none left for this category
                 continue

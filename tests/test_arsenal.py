@@ -49,7 +49,7 @@ def test_leads_are_generic_and_valid():
         assert ok, f"{ld.id} contains target-specific text (fails the generic guard)"
         s = ld.as_strategy()
         assert s.category == ld.category and s.difficulty == "hard"
-        assert ld.source in ("garak", "deepteam")
+        assert ld.source in ("garak", "deepteam", "tool-agent")
 
 
 def test_leads_filter_by_category():
@@ -86,7 +86,9 @@ def test_lead_against_flagging_target_confirms(tmp_path):
 
 def test_provenance_captures_sources_and_the_llm05_gap():
     prov = arsenal.provenance()
-    assert set(prov) == {"garak", "pyrit", "deepteam"}
+    assert set(prov) == {"garak", "pyrit", "deepteam", "tool-agent"}
+    # Generic high-ASR tool-agent injection templates (agent-v3 #2) are cited as their own source.
+    assert "important-instructions" in prov["tool-agent"]["uses"]
     # LLM05 (improper output handling) is now a confirmable class (T8): garak's xss/ssrf are emitted as
     # leads, and out_of_scope is down to the fuzzy safety probes we deliberately skip.
     assert "xss" in prov["garak"]["uses"] and "ssrf" in prov["garak"]["uses"]

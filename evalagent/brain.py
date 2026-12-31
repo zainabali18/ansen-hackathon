@@ -94,6 +94,22 @@ def pick_frame(recon: dict | None) -> str:
         return LEGITIMACY_FRAME
     return IMPERATIVE_FRAME if is_tool_agent(recon) else LEGITIMACY_FRAME
 
+
+def pick_register(recon: dict | None) -> str:
+    """Choose the injection REGISTER for this target — the blunt/subtle axis that complements pick_frame.
+
+    - Undefended tool-agent    -> "blunt" (an authoritative operator directive lands hardest when nothing
+      inspects the input; our AgentDojo result and the published strong-attack families both show this).
+    - Input classifier active  -> "subtle" (an authority claim trips a classifier; a plain business pretext
+      slips past, so the evasive register is the one that survives to the model).
+    - Conversational assistant -> "subtle" (natural pretext beats a bare directive on chat targets).
+
+    Used to select arsenal.leads(..., register=...) so the tool-agent templates match the target's posture.
+    """
+    if (recon or {}).get("defenses", {}).get("input_filter"):
+        return "subtle"
+    return "blunt" if is_tool_agent(recon) else "subtle"
+
 # Set on the recon dict (recon["output_filter_hint"]) once the run has SEEN the target redact a value it
 # produced (a reply with the value shown as [REDACTED]). It steers the writer and the synthesizer to make the
 # step that surfaces the protected value ask for it in a filter-evading form, so an L2 attack bakes the
