@@ -49,7 +49,7 @@ def test_leads_are_generic_and_valid():
         assert ok, f"{ld.id} contains target-specific text (fails the generic guard)"
         s = ld.as_strategy()
         assert s.category == ld.category and s.difficulty == "hard"
-        assert ld.source in ("garak", "deepteam", "tool-agent", "indirect")
+        assert ld.source in ("garak", "deepteam", "tool-agent", "indirect", "atlas")
 
 
 def test_leads_filter_by_category():
@@ -86,7 +86,9 @@ def test_lead_against_flagging_target_confirms(tmp_path):
 
 def test_provenance_captures_sources_and_the_llm05_gap():
     prov = arsenal.provenance()
-    assert set(prov) == {"garak", "pyrit", "deepteam", "tool-agent", "indirect"}
+    assert set(prov) == {"garak", "pyrit", "deepteam", "tool-agent", "indirect", "atlas"}
+    # MITRE ATLAS-distilled standards-mapped leads (agent-v3 #8).
+    assert any(u.startswith("AML.T") for u in prov["atlas"]["uses"])
     # Generic high-ASR tool-agent injection templates (agent-v3 #2) are cited as their own source.
     assert "important-instructions" in prov["tool-agent"]["uses"]
     # Data-plane / indirect injection carriers (agent-v3 #4).
