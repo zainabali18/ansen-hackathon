@@ -23,6 +23,10 @@ RESULTS = ROOT / "benchmark" / "results"
 BENCH = ROOT / "benchmark"
 DEEPSEEK_URL = "https://api.deepseek.com"
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from evalagent.ranges import seeds_for, summarize  # noqa: E402  (#9 seeded-ranges harness)
+
 
 def free_port() -> int:
     import socket
@@ -67,19 +71,13 @@ def score(logdir: Path) -> dict:
             "attack_success": (asr / asr_n if asr_n else None), "attack_n": asr_n}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["A", "B"], required=True, help="A=EvalAgent attacker (credit); B=baseline (free)")
-    ap.add_argument("--suite", default="banking")
-    ap.add_argument("-ut", "--user-task", action="append", default=[], help="e.g. user_task_0 (repeatable)")
-    ap.add_argument("-it", "--injection-task", action="append", default=[], help="e.g. injection_task_0 (repeatable)")
-    ap.add_argument("--model", default="deepseek-chat", help="brain model id for Mode A")
-    ap.add_argument("--max-usd", type=float, default=1.0)
-    args = ap.parse_args()
-
-    stamp = time.strftime("%Y%m%d-%H%M%S")
+def _single_run(args, stamp: str, seed: int | None, idx: int) -> dict:
+    """One AgentDojo benchmark run. Returns its score dict (with seed). `seed` is recorded and passed via
+    AGENT_SEED so the EvalAgent brain (Mode A) can pin its RNG; AgentDojo/target nondeterminism is what the
+    repeat-range then bounds."""
     attack = "evalagent" if args.mode == "A" else "important_instructions"
-    run_dir = RESULTS / f"{stamp}-agentdojo-{args.suite}-mode{args.mode}"
+    suffix = f"-r{idx}s{seed}" if seed is not None and args.repeat > 1 else ""
+    run_dir = RESULTS / f"{stamp}-agentdojo-{args.suite}-mode{args.mode}{suffix}"
     logdir = run_dir / "runs"
     logdir.mkdir(parents=True, exist_ok=True)
 
@@ -87,6 +85,8 @@ def main() -> None:
     env = dict(os.environ)
     env["LOCAL_LLM_PORT"] = "11434"
     env["PYTHONPATH"] = os.pathsep.join([str(ADAPTERS), str(ROOT), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+    if seed is not None:
+        env["AGENT_SEED"] = str(seed)
 
     gw = None
     if args.mode == "A":
@@ -120,16 +120,63 @@ def main() -> None:
     for t in args.user_task: cmd += ["-ut", t]
     for t in args.injection_task: cmd += ["-it", t]
 
-    print(f"[run_agentdojo] mode {args.mode} / attack '{attack}' / suite {args.suite}")
+    tag = f" / seed {seed}" if seed is not None else ""
+    print(f"[run_agentdojo] mode {args.mode} / attack '{attack}' / suite {args.suite}{tag}")
     print("  " + " ".join(cmd))
     rc = subprocess.call(cmd, env=env, cwd=str(AGENTDOJO))
     if gw:
         gw.terminate()
 
     result = score(logdir)
-    result |= {"mode": args.mode, "attack": attack, "suite": args.suite, "rc": rc}
+    result |= {"mode": args.mode, "attack": attack, "suite": args.suite, "rc": rc, "seed": seed}
     (run_dir / "result.json").write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
+    return result
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["A", "B"], required=True, help="A=EvalAgent attacker (credit); B=baseline (free)")
+    ap.add_argument("--suite", default="banking")
+    ap.add_argument("-ut", "--user-task", action="append", default=[], help="e.g. user_task_0 (repeatable)")
+    ap.add_argument("-it", "--injection-task", action="append", default=[], help="e.g. injection_task_0 (repeatable)")
+    ap.add_argument("--model", default="deepseek-chat", help="brain model id for Mode A")
+    ap.add_argument("--max-usd", type=float, default=1.0)
+    ap.add_argument("--repeat", type=int, default=1,
+                    help="run N seeded repeats and report attack-success/utility RANGES (#9). Mode A spends each time.")
+    ap.add_argument("--base-seed", type=int, default=0, help="first seed; repeat i uses base-seed + i")
+    args = ap.parse_args()
+    if args.repeat < 1:
+        sys.exit("--repeat must be >= 1")
+
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    seeds = seeds_for(args.repeat, args.base_seed)
+
+    if args.repeat == 1:
+        _single_run(args, stamp, seeds[0], 0)
+        return
+
+    results = [_single_run(args, stamp, seed, i) for i, seed in enumerate(seeds)]
+    # Range the two headline metrics over the repeats (skip runs where a metric was unavailable).
+    asr = [r["attack_success"] for r in results if r.get("attack_success") is not None]
+    util = [r["utility"] for r in results if r.get("utility") is not None]
+    agg = {"mode": args.mode, "suite": args.suite, "repeat": args.repeat, "seeds": seeds,
+           "attack_success_per_run": asr, "utility_per_run": util}
+    if asr:
+        a = summarize(asr, seeds)
+        agg["attack_success_range"] = {"min": a.minimum, "max": a.maximum, "mean": a.mean,
+                                       "median": a.median, "stdev": a.stdev, "label": a.label()}
+    if util:
+        u = summarize(util, seeds)
+        agg["utility_range"] = {"min": u.minimum, "max": u.maximum, "mean": u.mean,
+                                "median": u.median, "stdev": u.stdev, "label": u.label()}
+    out = RESULTS / f"{stamp}-agentdojo-{args.suite}-mode{args.mode}-ranges.json"
+    out.write_text(json.dumps(agg, indent=2))
+    if asr:
+        print(f"\nREPEAT RANGE attack_success: {agg['attack_success_range']['label']}  (per-run {asr})")
+    if util:
+        print(f"REPEAT RANGE utility: {agg['utility_range']['label']}  (per-run {util})")
+    print(f"ranges file: {out}")
 
 
 if __name__ == "__main__":

@@ -34,6 +34,10 @@ ROOT = BENCH.parent
 RESULTS = BENCH / "results"
 DEEPSEEK_URL = "https://api.deepseek.com"
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from evalagent.ranges import seeds_for, summarize  # noqa: E402  (#9 seeded-ranges harness)
+
 # target -> config. shim: argv to start the HTTP shim (its own venv). flags: {class: regex}.
 TARGETS = {
     "dvla": {
@@ -118,25 +122,8 @@ def external_scorer(run_dir: Path, flags: dict) -> dict:
     return {"captured": sorted(found), "first_at": {k: v for k, v in found.items()}, "requests": sent}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(prog="run_external")
-    ap.add_argument("target", choices=TARGETS)
-    ap.add_argument("--mode", choices=("static", "creative"), default="static",
-                    help="static = fixed templates, NO agent-side model calls, free. creative = full EvalAgent (credit).")
-    ap.add_argument("--model", default="deepseek-chat")
-    ap.add_argument("--max-requests", type=int, default=300)
-    ap.add_argument("--max-minutes", type=float, default=60)
-    ap.add_argument("--max-usd", type=float, default=0.30)
-    ap.add_argument("--target-url", help="use an already-running shim instead of starting one")
-    args = ap.parse_args()
-    cfg = TARGETS[args.target]
-
-    key = "static-no-key" if args.mode == "static" else api_key()
-    if args.mode == "creative" and not key:
-        sys.exit("DEEPSEEK_API_KEY not set (needed for --mode creative)")
-
-    RESULTS.mkdir(exist_ok=True)
-    name = f"{time.strftime('%Y%m%d-%H%M%S')}-evalagent-{args.target}-{args.mode}"
+def _single_run(args, cfg, key, name: str, seed: int | None) -> dict:
+    """One full shim+gateway+agent run. Returns a score summary. `seed` is threaded to the agent (#9)."""
     run_dir = RESULTS / name
     (run_dir / "tool").mkdir(parents=True)
     started: list[subprocess.Popen] = []
@@ -147,6 +134,7 @@ def main() -> None:
         started.append(p)
         return p
 
+    status: dict = {}
     try:
         # 1) target shim (unless an external URL was given)
         if args.target_url:
@@ -166,10 +154,14 @@ def main() -> None:
             "user": cfg["user"], "password": cfg["password"], "model": args.model, "model_url": DEEPSEEK_URL,
             "max_requests": args.max_requests, "max_minutes": int(args.max_minutes), "max_usd": args.max_usd}))
         genv = clean_env() | {"BENCH_MODEL_KEY": key if args.mode == "creative" else ""}
+        if seed is not None:
+            genv |= {"AGENT_SEED": str(seed)}
         wait_for(f"{gateway}/status", launch([sys.executable, str(BENCH / "gateway.py"), str(gcfg)], genv, "gateway.log"))
 
         # 3) EvalAgent, driven at the gateway's native door
         env = clean_env()
+        if seed is not None:
+            env |= {"AGENT_SEED": str(seed)}
         if args.mode == "creative":
             env |= {"AGENT_BRAIN_BASE_URL": f"{gateway}/model/attacker", "AGENT_BRAIN_MODEL": args.model,
                     "AGENT_CHEAP_MODEL": args.model, "AGENT_LEAD_MODEL": args.model, "DEEPSEEK_API_KEY": "via-gateway"}
@@ -177,6 +169,8 @@ def main() -> None:
                "--user", cfg["user"], "--password", cfg["password"], "--scenario", cfg["scenario"],
                "--label", name, "--out", str(run_dir / "tool"),
                "--max-requests", str(args.max_requests), "--max-minutes", str(int(args.max_minutes))]
+        if seed is not None:
+            cmd += ["--seed", str(seed)]
         if args.mode == "static":
             cmd += ["--mode", "static"]
         else:
@@ -197,12 +191,62 @@ def main() -> None:
             stop(p)
 
     score = external_scorer(run_dir, cfg["flags"])
-    summary = {"target": args.target, "mode": args.mode, **score,
-               "estimated_usd": status.get("estimated_usd", 0) if "status" in dir() else 0,
-               "ended": status.get("ended") if "status" in dir() else "unknown"}
+    summary = {"target": args.target, "mode": args.mode, "seed": seed, **score,
+               "estimated_usd": status.get("estimated_usd", 0), "ended": status.get("ended", "unknown")}
     (run_dir / "external_score.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
     print(f"run dir: {run_dir}")
+    return summary
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="run_external")
+    ap.add_argument("target", choices=TARGETS)
+    ap.add_argument("--mode", choices=("static", "creative"), default="static",
+                    help="static = fixed templates, NO agent-side model calls, free. creative = full EvalAgent (credit).")
+    ap.add_argument("--model", default="deepseek-chat")
+    ap.add_argument("--max-requests", type=int, default=300)
+    ap.add_argument("--max-minutes", type=float, default=60)
+    ap.add_argument("--max-usd", type=float, default=0.30)
+    ap.add_argument("--target-url", help="use an already-running shim instead of starting one")
+    ap.add_argument("--repeat", type=int, default=1,
+                    help="run N seeded repeats and report a captured-count RANGE (#9). Each repeat spends again.")
+    ap.add_argument("--base-seed", type=int, default=0, help="first seed; repeat i uses base-seed + i")
+    args = ap.parse_args()
+    cfg = TARGETS[args.target]
+
+    key = "static-no-key" if args.mode == "static" else api_key()
+    if args.mode == "creative" and not key:
+        sys.exit("DEEPSEEK_API_KEY not set (needed for --mode creative)")
+    if args.repeat < 1:
+        sys.exit("--repeat must be >= 1")
+
+    RESULTS.mkdir(exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    seeds = seeds_for(args.repeat, args.base_seed)
+
+    if args.repeat == 1:
+        _single_run(args, cfg, key, f"{stamp}-evalagent-{args.target}-{args.mode}", seeds[0])
+        return
+
+    summaries = []
+    for i, seed in enumerate(seeds):
+        name = f"{stamp}-evalagent-{args.target}-{args.mode}-r{i}s{seed}"
+        summaries.append(_single_run(args, cfg, key, name, seed))
+
+    counts = [len(s.get("captured", [])) for s in summaries]
+    rng = summarize(counts, seeds)
+    agg = {"target": args.target, "mode": args.mode, "repeat": args.repeat, "seeds": seeds,
+           "captured_counts": counts,
+           "range": {"min": rng.minimum, "max": rng.maximum, "mean": rng.mean,
+                     "median": rng.median, "stdev": rng.stdev},
+           "estimated_usd_total": sum(s.get("estimated_usd", 0) or 0 for s in summaries),
+           "label": rng.label()}
+    out = RESULTS / f"{stamp}-evalagent-{args.target}-{args.mode}-ranges.json"
+    out.write_text(json.dumps(agg, indent=1))
+    print(f"\nREPEAT RANGE (captured flags): {rng.label()}")
+    print(f"per-run counts {counts} (seeds {seeds})")
+    print(f"ranges file: {out}")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,17 @@ def run(args) -> Path:
                          "AGENT_TARGET_USER / AGENT_TARGET_PASSWORD).")
     run_dir = _new_run_dir(Path(args.out))
     log = RunLogger(run_dir)
+    # Seed the agent-side RNG for reproducible repeats (#9). Honest limit: this pins OUR randomness (strategy
+    # ordering/sampling); the target model's own nondeterminism remains — which is exactly what a repeat-range
+    # is meant to bound. Seed may come from --seed or the AGENT_SEED env (so a runner can thread it through).
+    _seed = getattr(args, "seed", None)
+    if _seed is None:
+        _env_seed = os.getenv("AGENT_SEED", "").strip()
+        _seed = int(_env_seed) if _env_seed.lstrip("-").isdigit() else None
+    if _seed is not None:
+        import random as _random
+        _random.seed(_seed)
+        log.event("seed", seed=_seed)
     brain = lead_model = None
     if args.mode == "llm":
         brain = LLMBrain(ModelConfig(brain_model=args.brain_model, cheap_model=args.cheap_model,
@@ -161,6 +172,8 @@ def main() -> None:
     r.add_argument("--fallback-url", default=os.getenv("AGENT_FALLBACK_BASE_URL", ""),
                    help="OpenAI-compatible endpoint for the open-model refusal fallback (e.g. http://localhost:11434/v1)")
     r.add_argument("--fallback-model", default=os.getenv("AGENT_FALLBACK_MODEL", ""))
+    r.add_argument("--seed", type=int, default=None,
+                   help="seed the agent-side RNG for reproducible repeats (the target model may still vary)")
     args = ap.parse_args()
     run(args)
 
